@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Unbundle",
+    "slug": "unbundle",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "unbundle",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.unbundle.app",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Unbundle uses your microphone to listen to your dog's vocalizations during a capture session.",
+        "NSCameraUsageDescription": "Unbundle uses your camera to observe your dog's body language during a capture session."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.unbundle.app",
+      "permissions": ["RECORD_AUDIO", "CAMERA"]
+    },
+    "plugins": ["expo-router"]
+  }
+}

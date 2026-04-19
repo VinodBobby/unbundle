@@ -1,0 +1,14 @@
+*                           @tech-lead
+packages/domain/            @tech-lead
+packages/ui/                @mobile-team
+packages/capture/           @mobile-team
+packages/api-client/        @mobile-team @backend-eng
+packages/inference/         @ml-team
+packages/analytics/         @tech-lead
+packages/native-media/      @mobile-team
+apps/mobile/                @mobile-team
+apps/api/                   @backend-eng
+ml/                         @ml-team
+infra/                      @tech-lead
+docs/taxonomy/              @ml-team
+docs/privacy/               @tech-lead
