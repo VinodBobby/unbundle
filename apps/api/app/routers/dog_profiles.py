@@ -1,8 +1,9 @@
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from app.auth import get_current_user
 from app.schemas.dog_profile import DogProfileCreate, DogProfileResponse, DogProfileUpdate
 
 router = APIRouter()
@@ -12,17 +13,19 @@ _profiles: dict[str, dict] = {}
 
 
 @router.get("/")
-async def list_dog_profiles() -> dict:
-    # TODO: Filter by authenticated user, use DB
-    return {"data": list(_profiles.values())}
+async def list_dog_profiles(user_id: str = Depends(get_current_user)) -> dict:
+    profiles = [p for p in _profiles.values() if str(p.get("owner_id")) == user_id]
+    return {"data": profiles}
 
 
 @router.post("/")
-async def create_dog_profile(body: DogProfileCreate) -> dict:
+async def create_dog_profile(
+    body: DogProfileCreate, user_id: str = Depends(get_current_user)
+) -> dict:
     now = datetime.utcnow()
     profile = DogProfileResponse(
         id=uuid.uuid4(),
-        owner_id=uuid.uuid4(),  # TODO: Get from auth
+        owner_id=user_id,
         name=body.name,
         breed=body.breed,
         approximate_age_months=body.approximate_age_months,
@@ -37,7 +40,9 @@ async def create_dog_profile(body: DogProfileCreate) -> dict:
 
 
 @router.patch("/{profile_id}")
-async def update_dog_profile(profile_id: str, body: DogProfileUpdate) -> dict:
+async def update_dog_profile(
+    profile_id: str, body: DogProfileUpdate, user_id: str = Depends(get_current_user)
+) -> dict:
     if profile_id not in _profiles:
         return {"error": {"code": "NOT_FOUND", "message": "Profile not found"}}
 

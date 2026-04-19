@@ -15,6 +15,14 @@
   "dependencies": {
     "@unbundle/domain": "workspace:*"
   },
+  "peerDependencies": {
+    "expo-av": ">=14.0.0",
+    "expo-camera": ">=16.0.0"
+  },
+  "peerDependenciesMeta": {
+    "expo-av": { "optional": true },
+    "expo-camera": { "optional": true }
+  },
   "devDependencies": {
     "vitest": "^2.1.0"
   }

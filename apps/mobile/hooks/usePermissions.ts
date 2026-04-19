@@ -1,17 +1,55 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
+import { Audio } from "expo-av";
+import { Camera } from "expo-camera";
 import type { PermissionStatus } from "@unbundle/capture";
+
+function mapStatus(expoStatus: string): PermissionStatus {
+  switch (expoStatus) {
+    case "granted":
+      return "granted";
+    case "denied":
+      return "denied";
+    default:
+      return "undetermined";
+  }
+}
 
 export function usePermissions() {
   const [micStatus, setMicStatus] = useState<PermissionStatus>("undetermined");
-  const [cameraStatus, setCameraStatus] = useState<PermissionStatus>("undetermined");
+  const [cameraStatus, setCameraStatus] =
+    useState<PermissionStatus>("undetermined");
 
-  const requestPermissions = useCallback(async () => {
-    // TODO: Replace with real Expo permission checks
-    // import * as Camera from 'expo-camera';
-    // import { Audio } from 'expo-av';
-    setMicStatus("granted");
-    setCameraStatus("granted");
+  // Check current permission state on mount
+  useEffect(() => {
+    let cancelled = false;
+
+    async function checkPermissions() {
+      const [micResult, cameraResult] = await Promise.all([
+        Audio.getPermissionsAsync(),
+        Camera.getCameraPermissionsAsync(),
+      ]);
+      if (!cancelled) {
+        setMicStatus(mapStatus(micResult.status));
+        setCameraStatus(mapStatus(cameraResult.status));
+      }
+    }
+
+    checkPermissions();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  return { micStatus, cameraStatus, requestPermissions };
+  const requestPermissions = useCallback(async () => {
+    const [micResult, cameraResult] = await Promise.all([
+      Audio.requestPermissionsAsync(),
+      Camera.requestCameraPermissionsAsync(),
+    ]);
+    setMicStatus(mapStatus(micResult.status));
+    setCameraStatus(mapStatus(cameraResult.status));
+  }, []);
+
+  const isReady = micStatus === "granted" && cameraStatus === "granted";
+
+  return { micStatus, cameraStatus, requestPermissions, isReady };
 }

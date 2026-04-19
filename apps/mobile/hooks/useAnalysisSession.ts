@@ -1,16 +1,32 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { CaptureSession, type CaptureState } from "@unbundle/capture";
 import { MockInferenceProvider } from "@unbundle/inference";
-import type { AnalysisResult } from "@unbundle/domain";
+import {
+  createSession,
+  endSession,
+  uploadClip,
+  analyzeSession,
+} from "@unbundle/api-client";
+import type { AnalysisResult, CaptureMode } from "@unbundle/domain";
+import { Platform } from "react-native";
+import { usePermissions } from "./usePermissions";
+import { useAudioRecording } from "./useAudioRecording";
+import { useApp } from "../context/AppContext";
 
-const inference = new MockInferenceProvider();
+const mockInference = new MockInferenceProvider();
 
 export function useAnalysisSession() {
+  const { client, isAuthenticated, selectedDog } = useApp();
   const sessionRef = useRef(new CaptureSession("audio-only"));
   const [state, setState] = useState<CaptureState>("idle");
   const [elapsedMs, setElapsedMs] = useState(0);
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const { requestPermissions, isReady, micStatus, cameraStatus } = usePermissions();
+  const { startRecording, stopRecording, cancelRecording, recordingUri, isRecording } =
+    useAudioRecording();
 
   useEffect(() => {
     const session = sessionRef.current;
@@ -23,17 +39,43 @@ export function useAnalysisSession() {
     };
   }, []);
 
-  const start = useCallback(() => {
+  const start = useCallback(async () => {
     const session = sessionRef.current;
     setResult(null);
+    setSessionId(null);
     session.start();
-    session.permissionsGranted();
-    session.record();
 
-    timerRef.current = setInterval(() => {
-      setElapsedMs(session.elapsedMs);
-    }, 100);
-  }, []);
+    try {
+      if (!isReady) {
+        await requestPermissions();
+      }
+      session.permissionsGranted();
+
+      // Create server-side session if authenticated
+      if (isAuthenticated && selectedDog) {
+        const serverSession = await createSession(client, {
+          dogProfileId: selectedDog.id,
+          captureMode: "audio-only" as CaptureMode,
+          deviceInfo: {
+            platform: Platform.OS as "ios" | "android",
+            osVersion: String(Platform.Version),
+            deviceModel: "unknown",
+          },
+        });
+        setSessionId(serverSession.id);
+      }
+
+      await startRecording();
+      session.record();
+
+      timerRef.current = setInterval(() => {
+        setElapsedMs(session.elapsedMs);
+      }, 100);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Permission denied";
+      session.permissionsDenied(message);
+    }
+  }, [isReady, requestPermissions, startRecording, client, isAuthenticated, selectedDog]);
 
   const stop = useCallback(async () => {
     const session = sessionRef.current;
@@ -42,26 +84,56 @@ export function useAnalysisSession() {
       timerRef.current = null;
     }
     setElapsedMs(session.elapsedMs);
-    session.stop();
 
     try {
-      const analysisResult = await inference.analyze(session.toString());
+      await stopRecording();
+      session.stop();
+
+      let analysisResult: AnalysisResult;
+
+      if (isAuthenticated && sessionId) {
+        // Upload clip and analyze via API
+        if (recordingUri) {
+          const response = await fetch(recordingUri);
+          const blob = await response.blob();
+          await uploadClip(client, sessionId, blob, "recording.wav");
+        }
+        await endSession(client, sessionId);
+        analysisResult = await analyzeSession(client, sessionId);
+      } else {
+        // Fallback to mock inference
+        analysisResult = await mockInference.analyze("mock-session");
+      }
+
       setResult(analysisResult);
       session.complete();
     } catch {
       session.fail("Analysis failed");
     }
-  }, []);
+  }, [stopRecording, client, isAuthenticated, sessionId, recordingUri]);
 
-  const cancel = useCallback(() => {
+  const cancel = useCallback(async () => {
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
+    await cancelRecording();
     sessionRef.current.cancel();
     setElapsedMs(0);
     setResult(null);
-  }, []);
+    setSessionId(null);
+  }, [cancelRecording]);
 
-  return { state, start, stop, cancel, elapsedMs, result };
+  return {
+    state,
+    start,
+    stop,
+    cancel,
+    elapsedMs,
+    result,
+    recordingUri,
+    micStatus,
+    cameraStatus,
+    isRecording,
+  };
 }
