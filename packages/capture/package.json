@@ -20,10 +20,15 @@
     "expo-camera": ">=16.0.0"
   },
   "peerDependenciesMeta": {
-    "expo-av": { "optional": true },
-    "expo-camera": { "optional": true }
+    "expo-av": {
+      "optional": true
+    },
+    "expo-camera": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "vitest": "^2.1.0"
+    "vite": "^6.0.0",
+    "vitest": "^4.1.4"
   }
 }

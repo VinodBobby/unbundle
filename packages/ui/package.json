@@ -15,9 +15,9 @@
     "@unbundle/domain": "workspace:*"
   },
   "devDependencies": {
-    "@types/react": "~18.3.0",
-    "react": "18.3.1",
-    "react-native": "0.76.6"
+    "@types/react": "~19.2.10",
+    "react": "19.2.0",
+    "react-native": "0.83.4"
   },
   "peerDependencies": {
     "react": ">=18",
