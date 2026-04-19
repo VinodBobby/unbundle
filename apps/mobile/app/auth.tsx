@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet, Alert, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, TextInput, Pressable, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { useApp } from "../context/AppContext";
 
@@ -10,10 +10,12 @@ export default function AuthScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = async () => {
+    setErrorMsg(null);
     if (!email.trim() || !password.trim()) {
-      Alert.alert("Error", "Please enter email and password");
+      setErrorMsg("Please enter email and password.");
       return;
     }
 
@@ -29,8 +31,8 @@ export default function AuthScreen() {
     } catch (err: unknown) {
       const message = err && typeof err === "object" && "error" in err
         ? (err as { error: { message: string } }).error.message
-        : "Something went wrong";
-      Alert.alert("Error", message);
+        : "Could not connect. Check your connection and try again.";
+      setErrorMsg(message);
     } finally {
       setLoading(false);
     }
@@ -46,6 +48,12 @@ export default function AuthScreen() {
         <Text style={styles.subtitle}>
           {isLogin ? "Sign in to continue" : "Create your account"}
         </Text>
+
+        {errorMsg && (
+          <View style={styles.errorBanner}>
+            <Text style={styles.errorText}>{errorMsg}</Text>
+          </View>
+        )}
 
         <TextInput
           style={styles.input}
@@ -140,5 +148,18 @@ const styles = StyleSheet.create({
   toggleText: {
     color: "#6366f1",
     fontSize: 14,
+  },
+  errorBanner: {
+    backgroundColor: "#fef2f2",
+    borderWidth: 1,
+    borderColor: "#fecaca",
+    borderRadius: 10,
+    padding: 12,
+  },
+  errorText: {
+    fontSize: 14,
+    color: "#dc2626",
+    textAlign: "center",
+    lineHeight: 20,
   },
 });

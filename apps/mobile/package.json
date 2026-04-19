@@ -6,6 +6,14 @@
   "scripts": {
     "dev": "expo start",
     "build": "expo export",
+    "build:dev": "eas build --platform all --profile development",
+    "build:preview": "eas build --platform all --profile preview",
+    "build:production": "eas build --platform all --profile production",
+    "build:ios": "eas build --platform ios --profile production",
+    "build:android": "eas build --platform android --profile production",
+    "submit": "eas submit --platform all --latest",
+    "submit:ios": "eas submit --platform ios --latest",
+    "submit:android": "eas submit --platform android --latest",
     "typecheck": "tsc --noEmit",
     "lint": "eslint app/ components/ hooks/",
     "clean": "rm -rf dist .expo .turbo"
@@ -20,8 +28,12 @@
     "expo": "~52.0.0",
     "expo-av": "~14.0.0",
     "expo-camera": "~16.0.0",
+    "expo-constants": "~17.0.0",
+    "expo-linking": "~7.0.0",
     "expo-router": "~4.0.0",
+    "expo-splash-screen": "~0.29.0",
     "expo-status-bar": "~2.0.0",
+    "expo-updates": "~0.27.0",
     "react": "18.3.1",
     "react-native": "0.76.6",
     "react-native-safe-area-context": "4.14.1",
@@ -29,6 +41,7 @@
   },
   "devDependencies": {
     "@types/react": "~18.3.0",
+    "expo-dev-client": "~5.0.0",
     "typescript": "^5.7.0"
   }
 }

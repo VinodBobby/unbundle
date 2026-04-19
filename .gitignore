@@ -45,13 +45,15 @@ htmlcov/
 .pytest_cache/
 .nyc_output/
 
-# Expo
+# Expo & EAS
 *.jks
 *.p8
 *.p12
 *.key
 *.mobileprovision
 *.orig.*
+google-services.json
+GoogleService-Info.plist
 
 # Misc
 *.log

@@ -10,14 +10,17 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { useRouter } from "expo-router";
 import type { DogProfile, CreateDogProfile } from "@unbundle/domain";
 import { listDogProfiles, createDogProfile } from "@unbundle/api-client";
 import { useApp } from "../../context/AppContext";
 
 export default function ProfileScreen() {
-  const { client, isAuthenticated, selectedDog, setSelectedDog } = useApp();
+  const { client, isAuthenticated, selectedDog, setSelectedDog, setAuth } = useApp();
+  const router = useRouter();
   const [profiles, setProfiles] = useState<DogProfile[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState("");
   const [breed, setBreed] = useState("");
@@ -25,6 +28,7 @@ export default function ProfileScreen() {
   const fetchProfiles = useCallback(async () => {
     if (!isAuthenticated) return;
     setLoading(true);
+    setError(null);
     try {
       const data = await listDogProfiles(client);
       setProfiles(data);
@@ -32,7 +36,7 @@ export default function ProfileScreen() {
         setSelectedDog(data[0]!);
       }
     } catch {
-      // Silently fail for now — in-memory store resets on API restart
+      setError("Could not load profiles. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -78,7 +82,16 @@ export default function ProfileScreen() {
     >
       <Text style={styles.title}>Dog Profiles</Text>
 
-      {profiles.length === 0 && !showForm && !loading && (
+      {error && (
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorText}>{error}</Text>
+          <Pressable style={styles.retryButton} onPress={fetchProfiles}>
+            <Text style={styles.retryText}>Retry</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {profiles.length === 0 && !showForm && !loading && !error && (
         <Text style={styles.empty}>No dogs yet. Add your first dog below.</Text>
       )}
 
@@ -142,6 +155,21 @@ export default function ProfileScreen() {
           <Text style={styles.addButtonText}>+ Add Dog</Text>
         </Pressable>
       )}
+
+      <View style={styles.footer}>
+        <Pressable style={styles.footerLink} onPress={() => router.push("/legal")}>
+          <Text style={styles.footerLinkText}>About & Privacy</Text>
+        </Pressable>
+        <Pressable
+          style={styles.signOutButton}
+          onPress={() => {
+            setAuth(null);
+            router.replace("/(tabs)");
+          }}
+        >
+          <Text style={styles.signOutText}>Sign Out</Text>
+        </Pressable>
+      </View>
     </KeyboardAvoidingView>
   );
 }
@@ -261,5 +289,57 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 16,
     fontWeight: "600",
+  },
+  errorBanner: {
+    backgroundColor: "#fef2f2",
+    borderWidth: 1,
+    borderColor: "#fecaca",
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 12,
+    alignItems: "center",
+    gap: 10,
+  },
+  errorText: {
+    fontSize: 14,
+    color: "#dc2626",
+    textAlign: "center",
+    lineHeight: 20,
+  },
+  retryButton: {
+    backgroundColor: "#6366f1",
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 20,
+  },
+  retryText: {
+    color: "#ffffff",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  footer: {
+    marginTop: 20,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: "#e5e7eb",
+    gap: 10,
+  },
+  footerLink: {
+    paddingVertical: 10,
+    alignItems: "center",
+  },
+  footerLinkText: {
+    fontSize: 14,
+    color: "#6366f1",
+    fontWeight: "500",
+  },
+  signOutButton: {
+    paddingVertical: 10,
+    alignItems: "center",
+  },
+  signOutText: {
+    fontSize: 14,
+    color: "#dc2626",
+    fontWeight: "500",
   },
 });

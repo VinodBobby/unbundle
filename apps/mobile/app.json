@@ -8,21 +8,44 @@
     "scheme": "unbundle",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#fafafa"
+    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.unbundle.app",
+      "buildNumber": "1",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Unbundle uses your microphone to listen to your dog's vocalizations during a capture session.",
-        "NSCameraUsageDescription": "Unbundle uses your camera to observe your dog's body language during a capture session."
+        "NSCameraUsageDescription": "Unbundle uses your camera to observe your dog's body language during a capture session.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
       "package": "com.unbundle.app",
+      "versionCode": 1,
       "permissions": ["RECORD_AUDIO", "CAMERA"]
     },
-    "plugins": ["expo-router"]
+    "plugins": [
+      "expo-router",
+      "expo-splash-screen"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/REPLACE_WITH_EAS_PROJECT_ID"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
   }
 }

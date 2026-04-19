@@ -3,13 +3,15 @@ import { useRouter } from "expo-router";
 import { SessionControls } from "../../components/SessionControls";
 import { useAnalysisSession } from "../../hooks/useAnalysisSession";
 import { AnalysisResultCard } from "../../components/AnalysisResultCard";
+import { FeedbackCard } from "../../components/FeedbackCard";
 import { SafetyDisclaimer } from "@unbundle/ui";
 import { useApp } from "../../context/AppContext";
 
 export default function SessionScreen() {
   const { isAuthenticated, selectedDog } = useApp();
   const router = useRouter();
-  const { state, start, stop, cancel, elapsedMs, result } = useAnalysisSession();
+  const { state, start, stop, cancel, elapsedMs, result, sessionId } =
+    useAnalysisSession();
 
   if (!isAuthenticated) {
     return (
@@ -41,7 +43,10 @@ export default function SessionScreen() {
       </View>
 
       {result ? (
-        <AnalysisResultCard result={result} />
+        <>
+          <AnalysisResultCard result={result} />
+          {sessionId && <FeedbackCard sessionId={sessionId} />}
+        </>
       ) : (
         <View style={styles.placeholder}>
           <Text style={styles.placeholderText}>
@@ -55,6 +60,11 @@ export default function SessionScreen() {
                     ? "Something went wrong. Try again."
                     : "Getting ready..."}
           </Text>
+          {state === "error" && (
+            <Pressable style={styles.retryButton} onPress={start}>
+              <Text style={styles.retryText}>Retry</Text>
+            </Pressable>
+          )}
         </View>
       )}
 
@@ -128,5 +138,17 @@ const styles = StyleSheet.create({
     color: "#6b7280",
     textAlign: "center",
     lineHeight: 24,
+  },
+  retryButton: {
+    marginTop: 16,
+    backgroundColor: "#6366f1",
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 28,
+  },
+  retryText: {
+    color: "#ffffff",
+    fontSize: 15,
+    fontWeight: "600",
   },
 });

@@ -1,5 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
-import { View, Text, FlatList, Pressable, StyleSheet, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  ActivityIndicator,
+} from "react-native";
 import { useRouter } from "expo-router";
 import type { Session } from "@unbundle/domain";
 import { listSessions } from "@unbundle/api-client";
@@ -28,15 +35,17 @@ export default function HistoryScreen() {
   const { client, isAuthenticated } = useApp();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchSessions = useCallback(async () => {
     if (!isAuthenticated) return;
     setLoading(true);
+    setError(null);
     try {
       const data = await listSessions(client, { limit: 50 });
       setSessions(data);
     } catch {
-      // API may not have data yet
+      setError("Could not load sessions. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -59,6 +68,17 @@ export default function HistoryScreen() {
     return (
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color="#6366f1" />
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.centerContainer}>
+        <Text style={styles.errorText}>{error}</Text>
+        <Pressable style={styles.retryButton} onPress={fetchSessions}>
+          <Text style={styles.retryText}>Retry</Text>
+        </Pressable>
       </View>
     );
   }
@@ -189,5 +209,23 @@ const styles = StyleSheet.create({
   modeLabel: {
     fontSize: 13,
     color: "#9ca3af",
+  },
+  errorText: {
+    fontSize: 15,
+    color: "#dc2626",
+    textAlign: "center",
+    lineHeight: 22,
+    marginBottom: 12,
+  },
+  retryButton: {
+    backgroundColor: "#6366f1",
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 28,
+  },
+  retryText: {
+    color: "#ffffff",
+    fontSize: 15,
+    fontWeight: "600",
   },
 });

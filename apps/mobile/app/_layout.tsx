@@ -12,6 +12,10 @@ export default function RootLayout() {
           name="auth"
           options={{ headerShown: false, presentation: "modal" }}
         />
+        <Stack.Screen
+          name="legal"
+          options={{ title: "About", presentation: "modal" }}
+        />
       </Stack>
     </AppProvider>
   );

@@ -2,6 +2,8 @@ import type { AnalysisResult } from "@unbundle/domain";
 import { createMockAnalysisResult } from "./stub.js";
 
 export { createMockAnalysisResult } from "./stub.js";
+export { OnnxInferenceProvider } from "./onnx.js";
+export type { OnnxRuntime, OnnxSession } from "./onnx.js";
 
 export interface InferenceProvider {
   analyze(sessionId: string): Promise<AnalysisResult>;

@@ -131,6 +131,7 @@ export function useAnalysisSession() {
     cancel,
     elapsedMs,
     result,
+    sessionId,
     recordingUri,
     micStatus,
     cameraStatus,
