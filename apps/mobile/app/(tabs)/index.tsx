@@ -2,10 +2,11 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { SafetyDisclaimer } from "@unbundle/ui";
 import { useApp } from "../../context/AppContext";
+import { color, font, space, radius, lineHeight } from "../../theme";
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { isAuthenticated, selectedDog, auth } = useApp();
+  const { isAuthenticated, selectedDog } = useApp();
 
   const handleStartSession = () => {
     if (!isAuthenticated) {
@@ -44,15 +45,15 @@ export default function HomeScreen() {
         </View>
       )}
 
-      <Pressable style={styles.button} onPress={handleStartSession}>
-        <Text style={styles.buttonText}>
+      <Pressable style={styles.primaryButton} onPress={handleStartSession}>
+        <Text style={styles.primaryButtonText}>
           {!isAuthenticated ? "Sign In to Start" : !selectedDog ? "Add Your Dog" : "Start Session"}
         </Text>
       </Pressable>
 
       {isAuthenticated && (
-        <Pressable style={styles.secondaryButton} onPress={() => router.push("/auth")}>
-          <Text style={styles.secondaryText}>Signed in</Text>
+        <Pressable style={styles.textLink} onPress={() => router.push("/auth")}>
+          <Text style={styles.textLinkLabel}>Signed in</Text>
         </Pressable>
       )}
 
@@ -65,8 +66,8 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fafafa",
-    padding: 24,
+    backgroundColor: color.background,
+    padding: space["2xl"],
   },
   hero: {
     flex: 1,
@@ -74,50 +75,48 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   title: {
-    fontSize: 36,
-    fontWeight: "700",
-    color: "#111827",
-    marginBottom: 8,
+    ...font.display,
+    color: color.textPrimary,
+    marginBottom: space.sm,
   },
   subtitle: {
-    fontSize: 16,
-    color: "#6b7280",
+    ...font.body,
+    color: color.textTertiary,
     textAlign: "center",
-    lineHeight: 24,
+    lineHeight: lineHeight.relaxed,
   },
   hint: {
-    backgroundColor: "#f3f4f6",
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    marginBottom: 12,
+    backgroundColor: color.surfaceMuted,
+    borderRadius: radius.lg,
+    paddingVertical: space.md,
+    paddingHorizontal: space.lg,
+    marginBottom: space.md,
   },
   hintText: {
-    fontSize: 14,
-    color: "#6b7280",
+    ...font.bodySmall,
+    color: color.textTertiary,
     textAlign: "center",
   },
-  button: {
-    backgroundColor: "#6366f1",
-    borderRadius: 12,
-    paddingVertical: 16,
+  primaryButton: {
+    backgroundColor: color.primary,
+    borderRadius: radius.lg,
+    paddingVertical: space.lg,
     alignItems: "center",
-    marginBottom: 8,
+    marginBottom: space.sm,
   },
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 18,
-    fontWeight: "600",
+  primaryButtonText: {
+    ...font.button,
+    color: color.textInverse,
   },
-  secondaryButton: {
+  textLink: {
     alignItems: "center",
-    paddingVertical: 8,
+    paddingVertical: space.sm,
   },
-  secondaryText: {
-    color: "#9ca3af",
-    fontSize: 13,
+  textLinkLabel: {
+    ...font.label,
+    color: color.textMuted,
   },
   spacer: {
-    height: 16,
+    height: space.lg,
   },
 });

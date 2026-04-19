@@ -6,6 +6,7 @@ import { AnalysisResultCard } from "../../components/AnalysisResultCard";
 import { FeedbackCard } from "../../components/FeedbackCard";
 import { SafetyDisclaimer } from "@unbundle/ui";
 import { useApp } from "../../context/AppContext";
+import { color, font, space, radius, lineHeight } from "../../theme";
 
 export default function SessionScreen() {
   const { isAuthenticated, selectedDog } = useApp();
@@ -15,10 +16,10 @@ export default function SessionScreen() {
 
   if (!isAuthenticated) {
     return (
-      <View style={styles.centerContainer}>
-        <Text style={styles.message}>Sign in to start a session</Text>
-        <Pressable style={styles.actionButton} onPress={() => router.push("/auth")}>
-          <Text style={styles.actionButtonText}>Sign In</Text>
+      <View style={styles.guardContainer}>
+        <Text style={styles.guardMessage}>Sign in to start a session</Text>
+        <Pressable style={styles.primaryButton} onPress={() => router.push("/auth")}>
+          <Text style={styles.primaryButtonText}>Sign In</Text>
         </Pressable>
       </View>
     );
@@ -26,10 +27,10 @@ export default function SessionScreen() {
 
   if (!selectedDog) {
     return (
-      <View style={styles.centerContainer}>
-        <Text style={styles.message}>Add a dog profile before recording</Text>
-        <Pressable style={styles.actionButton} onPress={() => router.push("/(tabs)/profile")}>
-          <Text style={styles.actionButtonText}>Add Dog</Text>
+      <View style={styles.guardContainer}>
+        <Text style={styles.guardMessage}>Add a dog profile before recording</Text>
+        <Pressable style={styles.primaryButton} onPress={() => router.push("/(tabs)/profile")}>
+          <Text style={styles.primaryButtonText}>Add Dog</Text>
         </Pressable>
       </View>
     );
@@ -85,48 +86,46 @@ export default function SessionScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fafafa",
-    padding: 24,
+    backgroundColor: color.background,
+    padding: space["2xl"],
   },
-  centerContainer: {
+  guardContainer: {
     flex: 1,
-    backgroundColor: "#fafafa",
-    padding: 24,
+    backgroundColor: color.background,
+    padding: space["2xl"],
     justifyContent: "center",
     alignItems: "center",
-    gap: 16,
+    gap: space.lg,
   },
   header: {
     alignItems: "center",
-    marginBottom: 16,
-    gap: 4,
+    marginBottom: space.lg,
+    gap: space.xs,
   },
   dogName: {
-    fontSize: 20,
-    fontWeight: "600",
-    color: "#111827",
+    ...font.h2,
+    color: color.textPrimary,
   },
   stateLabel: {
-    fontSize: 13,
-    color: "#9ca3af",
+    ...font.label,
+    color: color.textMuted,
     textTransform: "uppercase",
     letterSpacing: 1,
   },
-  message: {
-    fontSize: 16,
-    color: "#6b7280",
+  guardMessage: {
+    ...font.body,
+    color: color.textTertiary,
     textAlign: "center",
   },
-  actionButton: {
-    backgroundColor: "#6366f1",
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 32,
+  primaryButton: {
+    backgroundColor: color.primary,
+    borderRadius: radius.lg,
+    paddingVertical: space.md,
+    paddingHorizontal: space["3xl"],
   },
-  actionButtonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "600",
+  primaryButtonText: {
+    ...font.button,
+    color: color.textInverse,
   },
   placeholder: {
     flex: 1,
@@ -134,21 +133,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   placeholderText: {
-    fontSize: 16,
-    color: "#6b7280",
+    ...font.body,
+    color: color.textTertiary,
     textAlign: "center",
-    lineHeight: 24,
+    lineHeight: lineHeight.relaxed,
   },
   retryButton: {
-    marginTop: 16,
-    backgroundColor: "#6366f1",
-    borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 28,
+    marginTop: space.lg,
+    backgroundColor: color.primary,
+    borderRadius: radius.lg,
+    paddingVertical: space.md,
+    paddingHorizontal: space["3xl"],
   },
   retryText: {
-    color: "#ffffff",
-    fontSize: 15,
-    fontWeight: "600",
+    ...font.buttonSmall,
+    color: color.textInverse,
   },
 });

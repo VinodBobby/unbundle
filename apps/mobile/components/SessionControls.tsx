@@ -1,5 +1,5 @@
-import React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
+import { color, font, space, radius } from "../theme";
 
 interface SessionControlsProps {
   isRecording: boolean;
@@ -63,41 +63,39 @@ export function SessionControls({
 const styles = StyleSheet.create({
   container: {
     alignItems: "center",
-    paddingVertical: 24,
-    gap: 16,
+    paddingVertical: space["2xl"],
+    gap: space.lg,
   },
   timer: {
-    fontSize: 48,
-    fontWeight: "300",
-    color: "#111827",
+    ...font.timer,
+    color: color.textPrimary,
     fontVariant: ["tabular-nums"],
   },
   buttons: {
     flexDirection: "row",
-    gap: 16,
+    gap: space.lg,
   },
   button: {
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 32,
+    borderRadius: radius.lg,
+    paddingVertical: space.md,
+    paddingHorizontal: space["3xl"],
     minWidth: 120,
     alignItems: "center",
   },
   startButton: {
-    backgroundColor: "#ef4444",
+    backgroundColor: color.record,
   },
   stopButton: {
-    backgroundColor: "#374151",
+    backgroundColor: color.stopButton,
   },
   cancelButton: {
-    backgroundColor: "#f3f4f6",
+    backgroundColor: color.surfaceMuted,
   },
   buttonText: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#ffffff",
+    ...font.button,
+    color: color.textInverse,
   },
   cancelText: {
-    color: "#6b7280",
+    color: color.textTertiary,
   },
 });

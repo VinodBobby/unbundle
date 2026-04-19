@@ -1,7 +1,7 @@
-import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import type { AnalysisResult } from "@unbundle/domain";
 import { ConfidenceBar, StateLabel, SafetyDisclaimer } from "@unbundle/ui";
+import { color, font, space, lineHeight } from "../theme";
 
 interface AnalysisResultCardProps {
   result: AnalysisResult;
@@ -59,31 +59,30 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   section: {
-    marginBottom: 20,
-    gap: 8,
+    marginBottom: space.xl,
+    gap: space.sm,
   },
   sectionTitle: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#374151",
+    ...font.label,
+    color: color.textSecondary,
     textTransform: "uppercase",
     letterSpacing: 0.5,
-    marginBottom: 4,
+    marginBottom: space.xs,
   },
   bars: {
-    marginTop: 8,
-    gap: 4,
+    marginTop: space.sm,
+    gap: space.xs,
   },
   evidence: {
-    fontSize: 14,
-    color: "#6b7280",
-    lineHeight: 20,
-    paddingLeft: 12,
+    ...font.bodySmall,
+    color: color.textTertiary,
+    lineHeight: lineHeight.normal,
+    paddingLeft: space.md,
   },
   suggestion: {
-    fontSize: 14,
-    color: "#4b5563",
+    ...font.bodySmall,
+    color: color.textSecondary,
     fontStyle: "italic",
-    lineHeight: 20,
+    lineHeight: lineHeight.normal,
   },
 });

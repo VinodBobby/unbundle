@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet, Alert } from "react-native";
 import { submitFeedback } from "@unbundle/api-client";
 import { useApp } from "../context/AppContext";
+import { color, font, space, radius, lineHeight, opacity } from "../theme";
 
 interface FeedbackCardProps {
   sessionId: string;
@@ -47,7 +48,7 @@ export function FeedbackCard({ sessionId, onSubmitted }: FeedbackCardProps) {
     <View style={styles.container}>
       <Text style={styles.title}>Was this estimate accurate?</Text>
 
-      <View style={styles.buttons}>
+      <View style={styles.options}>
         <Pressable
           style={[styles.optionButton, accurate === true && styles.optionSelected]}
           onPress={() => setAccurate(true)}
@@ -73,6 +74,7 @@ export function FeedbackCard({ sessionId, onSubmitted }: FeedbackCardProps) {
       <TextInput
         style={styles.notesInput}
         placeholder="Optional notes (what did you observe?)"
+        placeholderTextColor={color.textMuted}
         value={notes}
         onChangeText={setNotes}
         multiline
@@ -95,78 +97,75 @@ export function FeedbackCard({ sessionId, onSubmitted }: FeedbackCardProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#f9fafb",
+    backgroundColor: color.surfaceSubtle,
     borderWidth: 1,
-    borderColor: "#e5e7eb",
-    borderRadius: 12,
-    padding: 16,
-    marginTop: 16,
-    gap: 12,
+    borderColor: color.borderDefault,
+    borderRadius: radius.lg,
+    padding: space.lg,
+    marginTop: space.lg,
+    gap: space.md,
   },
   title: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#374151",
+    ...font.h3,
+    color: color.textSecondary,
   },
-  buttons: {
+  options: {
     flexDirection: "row",
-    gap: 12,
+    gap: space.md,
   },
   optionButton: {
     flex: 1,
-    paddingVertical: 12,
-    borderRadius: 10,
+    paddingVertical: space.md,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: "#d1d5db",
-    backgroundColor: "#ffffff",
+    borderColor: color.borderInput,
+    backgroundColor: color.surface,
     alignItems: "center",
   },
   optionSelected: {
-    borderColor: "#6366f1",
-    backgroundColor: "#eef2ff",
+    borderColor: color.primary,
+    backgroundColor: color.primaryLight,
   },
   optionText: {
-    fontSize: 15,
+    ...font.body,
     fontWeight: "500",
-    color: "#6b7280",
+    color: color.textTertiary,
   },
   optionTextSelected: {
-    color: "#6366f1",
+    color: color.primary,
   },
   notesInput: {
-    backgroundColor: "#ffffff",
+    backgroundColor: color.surface,
     borderWidth: 1,
-    borderColor: "#d1d5db",
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontSize: 14,
+    borderColor: color.borderInput,
+    borderRadius: radius.md,
+    paddingHorizontal: space.md,
+    paddingVertical: space.md,
+    ...font.bodySmall,
+    color: color.textSecondary,
     minHeight: 64,
-    color: "#374151",
   },
   submitButton: {
-    backgroundColor: "#6366f1",
-    borderRadius: 10,
-    paddingVertical: 12,
+    backgroundColor: color.primary,
+    borderRadius: radius.lg,
+    paddingVertical: space.md,
     alignItems: "center",
   },
   submitDisabled: {
-    opacity: 0.5,
+    opacity: opacity.disabled,
   },
   submitText: {
-    color: "#ffffff",
-    fontSize: 15,
-    fontWeight: "600",
+    ...font.buttonSmall,
+    color: color.textInverse,
   },
   thankYou: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#059669",
+    ...font.h3,
+    color: color.success,
     textAlign: "center",
   },
   thankYouSub: {
-    fontSize: 13,
-    color: "#6b7280",
+    ...font.label,
+    color: color.textTertiary,
     textAlign: "center",
   },
 });

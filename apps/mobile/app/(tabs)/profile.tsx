@@ -14,6 +14,7 @@ import { useRouter } from "expo-router";
 import type { DogProfile, CreateDogProfile } from "@unbundle/domain";
 import { listDogProfiles, createDogProfile } from "@unbundle/api-client";
 import { useApp } from "../../context/AppContext";
+import { color, font, space, radius, lineHeight } from "../../theme";
 
 export default function ProfileScreen() {
   const { client, isAuthenticated, selectedDog, setSelectedDog, setAuth } = useApp();
@@ -69,8 +70,8 @@ export default function ProfileScreen() {
   if (!isAuthenticated) {
     return (
       <View style={styles.container}>
-        <Text style={styles.title}>Dog Profiles</Text>
-        <Text style={styles.empty}>Sign in to manage your dog profiles.</Text>
+        <Text style={styles.pageTitle}>Dog Profiles</Text>
+        <Text style={styles.emptyText}>Sign in to manage your dog profiles.</Text>
       </View>
     );
   }
@@ -80,7 +81,7 @@ export default function ProfileScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <Text style={styles.title}>Dog Profiles</Text>
+      <Text style={styles.pageTitle}>Dog Profiles</Text>
 
       {error && (
         <View style={styles.errorBanner}>
@@ -92,7 +93,7 @@ export default function ProfileScreen() {
       )}
 
       {profiles.length === 0 && !showForm && !loading && !error && (
-        <Text style={styles.empty}>No dogs yet. Add your first dog below.</Text>
+        <Text style={styles.emptyText}>No dogs yet. Add your first dog below.</Text>
       )}
 
       <FlatList
@@ -124,6 +125,7 @@ export default function ProfileScreen() {
           <TextInput
             style={styles.input}
             placeholder="Dog's name"
+            placeholderTextColor={color.textMuted}
             value={name}
             onChangeText={setName}
             autoFocus
@@ -131,6 +133,7 @@ export default function ProfileScreen() {
           <TextInput
             style={styles.input}
             placeholder="Breed (optional)"
+            placeholderTextColor={color.textMuted}
             value={breed}
             onChangeText={setBreed}
           />
@@ -161,7 +164,7 @@ export default function ProfileScreen() {
           <Text style={styles.footerLinkText}>About & Privacy</Text>
         </Pressable>
         <Pressable
-          style={styles.signOutButton}
+          style={styles.footerLink}
           onPress={() => {
             setAuth(null);
             router.replace("/(tabs)");
@@ -177,20 +180,19 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fafafa",
-    padding: 24,
+    backgroundColor: color.background,
+    padding: space["2xl"],
   },
-  title: {
-    fontSize: 24,
-    fontWeight: "600",
-    color: "#111827",
-    marginBottom: 16,
+  pageTitle: {
+    ...font.h1,
+    color: color.textPrimary,
+    marginBottom: space.lg,
   },
-  empty: {
-    fontSize: 16,
-    color: "#9ca3af",
+  emptyText: {
+    ...font.body,
+    color: color.textMuted,
     textAlign: "center",
-    marginTop: 40,
+    marginTop: space["3xl"],
   },
   list: {
     flex: 1,
@@ -201,145 +203,137 @@ const styles = StyleSheet.create({
   profileCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#ffffff",
+    backgroundColor: color.surface,
     borderWidth: 1,
-    borderColor: "#e5e7eb",
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 8,
+    borderColor: color.borderDefault,
+    borderRadius: radius.lg,
+    padding: space.lg,
+    marginBottom: space.sm,
   },
   profileCardSelected: {
-    borderColor: "#6366f1",
-    backgroundColor: "#f5f3ff",
+    borderColor: color.primary,
+    backgroundColor: color.primarySurface,
   },
   profileInfo: {
     flex: 1,
   },
   profileName: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#111827",
+    ...font.h2,
+    color: color.textPrimary,
   },
   profileBreed: {
-    fontSize: 14,
-    color: "#6b7280",
+    ...font.bodySmall,
+    color: color.textTertiary,
     marginTop: 2,
   },
   selectedBadge: {
-    fontSize: 12,
+    ...font.caption,
     fontWeight: "600",
-    color: "#6366f1",
-    backgroundColor: "#e0e7ff",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    color: color.primary,
+    backgroundColor: color.primaryMuted,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.lg,
     overflow: "hidden",
   },
   form: {
-    gap: 12,
-    paddingTop: 16,
+    gap: space.md,
+    paddingTop: space.lg,
     borderTopWidth: 1,
-    borderTopColor: "#e5e7eb",
+    borderTopColor: color.borderDefault,
   },
   input: {
-    backgroundColor: "#ffffff",
+    backgroundColor: color.surface,
     borderWidth: 1,
-    borderColor: "#d1d5db",
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
+    borderColor: color.borderInput,
+    borderRadius: radius.md,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
+    ...font.body,
+    color: color.textPrimary,
   },
   formButtons: {
     flexDirection: "row",
-    gap: 12,
+    gap: space.md,
   },
   saveButton: {
     flex: 1,
-    backgroundColor: "#6366f1",
-    borderRadius: 10,
-    paddingVertical: 14,
+    backgroundColor: color.primary,
+    borderRadius: radius.lg,
+    paddingVertical: space.md,
     alignItems: "center",
   },
   saveButtonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "600",
+    ...font.button,
+    color: color.textInverse,
   },
   cancelButton: {
     flex: 1,
-    backgroundColor: "#f3f4f6",
-    borderRadius: 10,
-    paddingVertical: 14,
+    backgroundColor: color.surfaceMuted,
+    borderRadius: radius.lg,
+    paddingVertical: space.md,
     alignItems: "center",
   },
   cancelButtonText: {
-    color: "#6b7280",
-    fontSize: 16,
-    fontWeight: "600",
+    ...font.button,
+    color: color.textTertiary,
   },
   addButton: {
-    backgroundColor: "#6366f1",
-    borderRadius: 12,
-    paddingVertical: 14,
+    backgroundColor: color.primary,
+    borderRadius: radius.lg,
+    paddingVertical: space.md,
     alignItems: "center",
-    marginTop: 16,
+    marginTop: space.lg,
   },
   addButtonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "600",
+    ...font.button,
+    color: color.textInverse,
   },
   errorBanner: {
-    backgroundColor: "#fef2f2",
+    backgroundColor: color.errorLight,
     borderWidth: 1,
-    borderColor: "#fecaca",
-    borderRadius: 10,
-    padding: 14,
-    marginBottom: 12,
+    borderColor: color.errorBorder,
+    borderRadius: radius.lg,
+    padding: space.md,
+    marginBottom: space.md,
     alignItems: "center",
-    gap: 10,
+    gap: space.md,
   },
   errorText: {
-    fontSize: 14,
-    color: "#dc2626",
+    ...font.bodySmall,
+    color: color.error,
     textAlign: "center",
-    lineHeight: 20,
+    lineHeight: lineHeight.normal,
   },
   retryButton: {
-    backgroundColor: "#6366f1",
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 20,
+    backgroundColor: color.primary,
+    borderRadius: radius.lg,
+    paddingVertical: space.sm,
+    paddingHorizontal: space.xl,
   },
   retryText: {
-    color: "#ffffff",
-    fontSize: 14,
-    fontWeight: "600",
+    ...font.buttonSmall,
+    color: color.textInverse,
   },
   footer: {
-    marginTop: 20,
-    paddingTop: 16,
+    marginTop: space.xl,
+    paddingTop: space.lg,
     borderTopWidth: 1,
-    borderTopColor: "#e5e7eb",
-    gap: 10,
+    borderTopColor: color.borderDefault,
+    gap: space.sm,
   },
   footerLink: {
-    paddingVertical: 10,
+    paddingVertical: space.sm,
     alignItems: "center",
   },
   footerLinkText: {
-    fontSize: 14,
-    color: "#6366f1",
+    ...font.bodySmall,
     fontWeight: "500",
-  },
-  signOutButton: {
-    paddingVertical: 10,
-    alignItems: "center",
+    color: color.primary,
   },
   signOutText: {
-    fontSize: 14,
-    color: "#dc2626",
+    ...font.bodySmall,
     fontWeight: "500",
+    color: color.error,
   },
 });

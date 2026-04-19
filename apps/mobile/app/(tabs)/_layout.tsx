@@ -1,11 +1,13 @@
 import { Tabs } from "expo-router";
+import { color } from "../../theme";
 
 export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: "#6366f1",
-        headerStyle: { backgroundColor: "#fafafa" },
+        tabBarActiveTintColor: color.primary,
+        headerStyle: { backgroundColor: color.background },
+        headerTitleStyle: { color: color.textPrimary, fontWeight: "600" },
       }}
     >
       <Tabs.Screen

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { useApp } from "../context/AppContext";
+import { color, font, space, radius, lineHeight, opacity } from "../theme";
 
 export default function AuthScreen() {
   const { client, setAuth } = useApp();
@@ -58,6 +59,7 @@ export default function AuthScreen() {
         <TextInput
           style={styles.input}
           placeholder="Email"
+          placeholderTextColor={color.textMuted}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -68,6 +70,7 @@ export default function AuthScreen() {
         <TextInput
           style={styles.input}
           placeholder="Password"
+          placeholderTextColor={color.textMuted}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -75,11 +78,11 @@ export default function AuthScreen() {
         />
 
         <Pressable
-          style={[styles.button, loading && styles.buttonDisabled]}
+          style={[styles.primaryButton, loading && styles.buttonDisabled]}
           onPress={handleSubmit}
           disabled={loading}
         >
-          <Text style={styles.buttonText}>
+          <Text style={styles.primaryButtonText}>
             {loading ? "..." : isLogin ? "Sign In" : "Create Account"}
           </Text>
         </Pressable>
@@ -97,69 +100,68 @@ export default function AuthScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fafafa",
+    backgroundColor: color.background,
   },
   inner: {
     flex: 1,
     justifyContent: "center",
-    padding: 24,
-    gap: 16,
+    padding: space["2xl"],
+    gap: space.lg,
   },
   title: {
-    fontSize: 36,
-    fontWeight: "700",
-    color: "#111827",
+    ...font.display,
+    color: color.textPrimary,
     textAlign: "center",
   },
   subtitle: {
-    fontSize: 16,
-    color: "#6b7280",
+    ...font.body,
+    color: color.textTertiary,
     textAlign: "center",
-    marginBottom: 16,
+    marginBottom: space.lg,
   },
   input: {
-    backgroundColor: "#ffffff",
+    backgroundColor: color.surface,
     borderWidth: 1,
-    borderColor: "#d1d5db",
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
+    borderColor: color.borderInput,
+    borderRadius: radius.md,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
+    ...font.body,
+    color: color.textPrimary,
   },
-  button: {
-    backgroundColor: "#6366f1",
-    borderRadius: 12,
-    paddingVertical: 16,
+  primaryButton: {
+    backgroundColor: color.primary,
+    borderRadius: radius.lg,
+    paddingVertical: space.lg,
     alignItems: "center",
-    marginTop: 8,
+    marginTop: space.sm,
   },
   buttonDisabled: {
-    opacity: 0.6,
+    opacity: opacity.disabled,
   },
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 18,
-    fontWeight: "600",
+  primaryButtonText: {
+    ...font.button,
+    color: color.textInverse,
   },
   toggle: {
     alignItems: "center",
-    paddingVertical: 12,
+    paddingVertical: space.md,
   },
   toggleText: {
-    color: "#6366f1",
-    fontSize: 14,
+    ...font.bodySmall,
+    color: color.primary,
   },
   errorBanner: {
-    backgroundColor: "#fef2f2",
+    backgroundColor: color.errorLight,
     borderWidth: 1,
-    borderColor: "#fecaca",
-    borderRadius: 10,
-    padding: 12,
+    borderColor: color.errorBorder,
+    borderRadius: radius.lg,
+    padding: space.md,
   },
   errorText: {
-    fontSize: 14,
-    color: "#dc2626",
+    ...font.bodySmall,
+    color: color.error,
     textAlign: "center",
-    lineHeight: 20,
+    lineHeight: lineHeight.normal,
   },
 });

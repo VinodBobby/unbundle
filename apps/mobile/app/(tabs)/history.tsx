@@ -7,11 +7,10 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from "react-native";
-import { useRouter } from "expo-router";
 import type { Session } from "@unbundle/domain";
 import { listSessions } from "@unbundle/api-client";
-import { StateLabel } from "@unbundle/ui";
 import { useApp } from "../../context/AppContext";
+import { color, font, space, radius, lineHeight } from "../../theme";
 
 function formatDate(dateStr: string): string {
   const d = new Date(dateStr);
@@ -57,24 +56,24 @@ export default function HistoryScreen() {
 
   if (!isAuthenticated) {
     return (
-      <View style={styles.centerContainer}>
-        <Text style={styles.title}>Session History</Text>
-        <Text style={styles.empty}>Sign in to see your past sessions.</Text>
+      <View style={styles.guardContainer}>
+        <Text style={styles.pageTitle}>Session History</Text>
+        <Text style={styles.emptyText}>Sign in to see your past sessions.</Text>
       </View>
     );
   }
 
   if (loading) {
     return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#6366f1" />
+      <View style={styles.guardContainer}>
+        <ActivityIndicator size="large" color={color.primary} />
       </View>
     );
   }
 
   if (error) {
     return (
-      <View style={styles.centerContainer}>
+      <View style={styles.guardContainer}>
         <Text style={styles.errorText}>{error}</Text>
         <Pressable style={styles.retryButton} onPress={fetchSessions}>
           <Text style={styles.retryText}>Retry</Text>
@@ -85,11 +84,11 @@ export default function HistoryScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Session History</Text>
+      <Text style={styles.pageTitle}>Session History</Text>
 
       {sessions.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Text style={styles.empty}>No sessions yet. Start recording to see results here.</Text>
+          <Text style={styles.emptyText}>No sessions yet. Start recording to see results here.</Text>
         </View>
       ) : (
         <FlatList
@@ -130,102 +129,99 @@ export default function HistoryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fafafa",
-    padding: 24,
+    backgroundColor: color.background,
+    padding: space["2xl"],
   },
-  centerContainer: {
+  guardContainer: {
     flex: 1,
-    backgroundColor: "#fafafa",
-    padding: 24,
+    backgroundColor: color.background,
+    padding: space["2xl"],
     justifyContent: "center",
     alignItems: "center",
   },
-  title: {
-    fontSize: 24,
-    fontWeight: "600",
-    color: "#111827",
-    marginBottom: 16,
+  pageTitle: {
+    ...font.h1,
+    color: color.textPrimary,
+    marginBottom: space.lg,
   },
   emptyContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
   },
-  empty: {
-    fontSize: 16,
-    color: "#9ca3af",
+  emptyText: {
+    ...font.body,
+    color: color.textMuted,
     textAlign: "center",
   },
   list: {
     flex: 1,
   },
   card: {
-    backgroundColor: "#ffffff",
+    backgroundColor: color.surface,
     borderWidth: 1,
-    borderColor: "#e5e7eb",
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 8,
+    borderColor: color.borderDefault,
+    borderRadius: radius.lg,
+    padding: space.lg,
+    marginBottom: space.sm,
   },
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 8,
+    marginBottom: space.sm,
   },
   cardDate: {
-    fontSize: 14,
+    ...font.bodySmall,
     fontWeight: "600",
-    color: "#374151",
+    color: color.textSecondary,
   },
   cardDuration: {
-    fontSize: 14,
-    color: "#6b7280",
+    ...font.bodySmall,
+    color: color.textTertiary,
     fontVariant: ["tabular-nums"],
   },
   cardBody: {
-    gap: 4,
+    gap: space.xs,
   },
   statusRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: space.sm,
   },
   statusLabel: {
-    fontSize: 13,
-    color: "#9ca3af",
+    ...font.label,
+    color: color.textMuted,
   },
   statusValue: {
-    fontSize: 13,
-    fontWeight: "500",
-    color: "#6b7280",
+    ...font.label,
+    color: color.textTertiary,
     textTransform: "capitalize",
   },
   statusComplete: {
-    color: "#22c55e",
+    color: color.success,
   },
   statusFailed: {
-    color: "#ef4444",
+    color: color.error,
   },
   modeLabel: {
-    fontSize: 13,
-    color: "#9ca3af",
+    ...font.label,
+    color: color.textMuted,
   },
   errorText: {
-    fontSize: 15,
-    color: "#dc2626",
+    ...font.body,
+    color: color.error,
     textAlign: "center",
-    lineHeight: 22,
-    marginBottom: 12,
+    lineHeight: lineHeight.normal,
+    marginBottom: space.md,
   },
   retryButton: {
-    backgroundColor: "#6366f1",
-    borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 28,
+    backgroundColor: color.primary,
+    borderRadius: radius.lg,
+    paddingVertical: space.md,
+    paddingHorizontal: space["3xl"],
   },
   retryText: {
-    color: "#ffffff",
-    fontSize: 15,
-    fontWeight: "600",
+    ...font.buttonSmall,
+    color: color.textInverse,
   },
 });

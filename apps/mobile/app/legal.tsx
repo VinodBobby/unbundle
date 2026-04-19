@@ -1,6 +1,7 @@
 import { View, Text, Pressable, StyleSheet, ScrollView, Linking } from "react-native";
 import { useRouter } from "expo-router";
 import { DISCLAIMER_TEXT } from "@unbundle/domain";
+import { color, font, space, radius, lineHeight } from "../theme";
 
 const PRIVACY_POLICY_URL = "https://unbundle.app/privacy";
 const TERMS_OF_SERVICE_URL = "https://unbundle.app/terms";
@@ -70,66 +71,63 @@ export default function LegalScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fafafa",
+    backgroundColor: color.background,
   },
   content: {
-    padding: 24,
-    paddingBottom: 48,
+    padding: space["2xl"],
+    paddingBottom: space["4xl"],
   },
   title: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: "#111827",
+    ...font.h1,
+    color: color.textPrimary,
     textAlign: "center",
   },
   version: {
-    fontSize: 14,
-    color: "#9ca3af",
+    ...font.bodySmall,
+    color: color.textMuted,
     textAlign: "center",
-    marginTop: 4,
-    marginBottom: 24,
+    marginTop: space.xs,
+    marginBottom: space["2xl"],
   },
   section: {
-    marginBottom: 20,
+    marginBottom: space.xl,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#374151",
-    marginBottom: 6,
+    ...font.h3,
+    color: color.textSecondary,
+    marginBottom: space.sm,
   },
   body: {
-    fontSize: 14,
-    color: "#6b7280",
-    lineHeight: 22,
+    ...font.bodySmall,
+    color: color.textTertiary,
+    lineHeight: lineHeight.normal,
   },
   links: {
-    gap: 10,
-    marginTop: 8,
-    marginBottom: 24,
+    gap: space.md,
+    marginTop: space.sm,
+    marginBottom: space["2xl"],
   },
   linkButton: {
-    backgroundColor: "#ffffff",
+    backgroundColor: color.surface,
     borderWidth: 1,
-    borderColor: "#e5e7eb",
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 20,
+    borderColor: color.borderDefault,
+    borderRadius: radius.lg,
+    paddingVertical: space.md,
+    paddingHorizontal: space.xl,
   },
   linkText: {
-    fontSize: 15,
+    ...font.body,
     fontWeight: "500",
-    color: "#6366f1",
+    color: color.primary,
   },
   closeButton: {
-    backgroundColor: "#f3f4f6",
-    borderRadius: 12,
-    paddingVertical: 14,
+    backgroundColor: color.surfaceMuted,
+    borderRadius: radius.lg,
+    paddingVertical: space.md,
     alignItems: "center",
   },
   closeText: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#6b7280",
+    ...font.button,
+    color: color.textTertiary,
   },
 });
