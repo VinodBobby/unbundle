@@ -34,7 +34,8 @@ describe("DogProfileSchema", () => {
   });
 
   it("rejects missing id", () => {
-    const { id: _, ...noId } = valid;
+    const noId: Partial<typeof valid> = { ...valid };
+    delete noId.id;
     expect(() => DogProfileSchema.parse(noId)).toThrow();
   });
 

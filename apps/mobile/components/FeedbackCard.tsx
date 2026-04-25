@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet, Alert } from "react-native";
 import { submitFeedback } from "@unbundle/api-client";
 import { useApp } from "../context/AppContext";
-import { color, font, space, radius, lineHeight, opacity } from "../theme";
+import { color, font, space, radius, opacity } from "../theme";
 
 interface FeedbackCardProps {
   sessionId: string;

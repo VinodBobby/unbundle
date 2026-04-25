@@ -7,7 +7,7 @@ Unbundle uses your phone's microphone and camera to estimate what your dog likel
 ## Quick Start
 
 ```bash
-# Prerequisites: Node 20+, pnpm 9+
+# Prerequisites: Node 24+, pnpm 9+
 pnpm install
 pnpm build
 pnpm dev:mobile   # Start mobile app

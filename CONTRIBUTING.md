@@ -3,7 +3,7 @@
 ## Getting Started
 
 ```bash
-# Prerequisites: Node 20+, pnpm 9+, Python 3.12+
+# Prerequisites: Node 24+, pnpm 9+, Python 3.12+
 git clone <repo-url>
 cd unbundle
 pnpm install

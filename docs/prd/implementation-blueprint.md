@@ -71,7 +71,7 @@ packages:
 ### Package Manager Setup
 
 - **pnpm 9.x** — fast, strict, disk-efficient. Lock to exact version via `packageManager` field in root `package.json` and `.npmrc`.
-- **Node 20 LTS** — pin in `.nvmrc` as `20.18.0`.
+- **Node 24+** — use `.nvmrc` to select the current Node 24 release line.
 - **.npmrc**:
   ```ini
   auto-install-peers=true
@@ -820,7 +820,7 @@ After reading this blueprint, do these five things:
   "private": true,
   "packageManager": "pnpm@9.15.4",
   "engines": {
-    "node": ">=20.18.0"
+    "node": ">=24.0.0"
   },
   "scripts": {
     "build": "turbo run build",
