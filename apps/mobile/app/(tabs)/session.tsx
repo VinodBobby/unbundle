@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { SessionControls } from "../../components/SessionControls";
+import { PostureStage } from "../../components/PostureStage";
 import { useAnalysisSession } from "../../hooks/useAnalysisSession";
 import { AnalysisResultCard } from "../../components/AnalysisResultCard";
 import { FeedbackCard } from "../../components/FeedbackCard";
@@ -11,7 +12,7 @@ import { color, font, space, radius, lineHeight } from "../../theme";
 export default function SessionScreen() {
   const { isAuthenticated, selectedDog } = useApp();
   const router = useRouter();
-  const { state, start, stop, cancel, elapsedMs, result, sessionId } =
+  const { state, start, stop, cancel, elapsedMs, result, sessionId, postureFrame, cameraStatus } =
     useAnalysisSession();
 
   if (!isAuthenticated) {
@@ -43,37 +44,53 @@ export default function SessionScreen() {
         <Text style={styles.stateLabel}>{state}</Text>
       </View>
 
-      {result ? (
-        <>
-          <AnalysisResultCard result={result} />
-          {sessionId && <FeedbackCard sessionId={sessionId} />}
-        </>
-      ) : (
-        <View style={styles.placeholder}>
-          <Text style={styles.placeholderText}>
-            {state === "idle"
-              ? "Tap record to begin a capture session"
-              : state === "recording"
-                ? "Listening to your dog..."
-                : state === "processing"
-                  ? "Analyzing audio..."
-                  : state === "error"
-                    ? "Something went wrong. Try again."
-                    : "Getting ready..."}
-          </Text>
-          {state === "error" && (
-            <Pressable style={styles.retryButton} onPress={start}>
-              <Text style={styles.retryText}>Retry</Text>
-            </Pressable>
-          )}
-        </View>
-      )}
+      <View style={styles.body}>
+        {postureFrame ? (
+          <PostureStage
+            frame={postureFrame}
+            showCamera={state === "recording" && cameraStatus === "granted"}
+            compact={result !== null}
+          />
+        ) : null}
+
+        {result ? (
+          <>
+            <AnalysisResultCard result={result} />
+            {sessionId && <FeedbackCard sessionId={sessionId} />}
+          </>
+        ) : postureFrame ? null : (
+          <View style={styles.placeholder}>
+            <Text style={styles.placeholderText}>
+              {state === "idle"
+                ? "Tap record to begin a capture session"
+                : state === "recording"
+                  ? "Watching posture and listening..."
+                  : state === "processing"
+                    ? "Analyzing the session..."
+                    : state === "error"
+                      ? "Something went wrong. Try again."
+                      : "Getting ready..."}
+            </Text>
+            {state === "error" && (
+              <Pressable style={styles.retryButton} onPress={start}>
+                <Text style={styles.retryText}>Retry</Text>
+              </Pressable>
+            )}
+          </View>
+        )}
+      </View>
 
       <SessionControls
         isRecording={state === "recording"}
         onStart={start}
         onStop={stop}
-        onCancel={result ? () => { cancel(); } : cancel}
+        onCancel={
+          result
+            ? () => {
+                cancel();
+              }
+            : cancel
+        }
         elapsedMs={elapsedMs}
         disabled={state === "processing" || state === "stopping"}
       />
@@ -88,6 +105,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: color.background,
     padding: space["2xl"],
+  },
+  body: {
+    flex: 1,
   },
   guardContainer: {
     flex: 1,

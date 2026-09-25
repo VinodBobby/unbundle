@@ -3,14 +3,24 @@
 ## What to Label
 
 For each audio clip:
+
 1. **Vocalization type** — bark, whine, growl, howl, yelp, pant, or other
 2. **Estimated arousal** — low, medium, or high
 3. **Estimated valence** — positive, neutral, or negative
 4. **Timestamp ranges** — start and end of each vocalization segment
 
 For video clips (when available):
-1. **Body language cues** — e.g., tail position, ear position, body posture
+
+1. **Body language cues** — tail position, ear position, body posture
 2. **Frame timestamps** for each observed cue
+
+Use these cue strings when they fit, so labels match the on-device posture head:
+
+- tail carried high, tail level with the back, tail carried low, tail tucked
+- tail moving rapidly, tail moving slowly
+- ears forward, ears neutral, ears back, ears flattened
+- standing posture, play bow, crouched posture, lying posture
+- weight shifted forward, head raised
 
 ## Handling Ambiguous Clips
 
@@ -21,6 +31,7 @@ For video clips (when available):
 ## Expert Review
 
 Flag clips for canine behavior advisor review when:
+
 - Vocalization type is ambiguous
 - The clip may indicate distress or discomfort
 - Labelers disagree on arousal or valence

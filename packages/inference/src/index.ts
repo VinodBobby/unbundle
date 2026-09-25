@@ -5,6 +5,51 @@ export { createMockAnalysisResult } from "./stub.js";
 export { OnnxInferenceProvider } from "./onnx.js";
 export type { OnnxRuntime, OnnxSession } from "./onnx.js";
 
+export {
+  DOG_BONES,
+  DOG_KEYPOINTS,
+  KEYPOINT_CONFIDENCE_MIN,
+  emptyPose,
+  keypointByName,
+  skeletonSegments,
+} from "./posture/skeleton.js";
+export type { DogKeypoint, DogKeypointName, DogPose, SkeletonSegment } from "./posture/skeleton.js";
+export { featuresFromPose, tailMotionFrom } from "./posture/geometry.js";
+export type {
+  BodyPosture,
+  EarSet,
+  PostureFeatures,
+  TailCarriage,
+  TailMotion,
+  WeightShift,
+} from "./posture/geometry.js";
+export {
+  POSTURE_MODEL_VERSION,
+  POSTURE_WINDOW,
+  UNCERTAIN_CONFIDENCE,
+  analysisFromPosture,
+  applyPostureEvidence,
+  interpretPoses,
+} from "./posture/interpret.js";
+export type { KeypointSource, PostureReading } from "./posture/interpret.js";
+export {
+  POSE_INPUT_NAME,
+  POSE_INPUT_SIZE,
+  POSE_OUTPUT_NAME,
+  letterboxToPoseInput,
+  modelPointToImage,
+  poseFromModelOutput,
+} from "./posture/preprocess.js";
+export type { LetterboxMap } from "./posture/preprocess.js";
+export {
+  OnDevicePostureSession,
+  OnnxPoseEstimator,
+  PreviewPoseEstimator,
+  createPoseEstimator,
+  previewPoseAt,
+} from "./posture/session.js";
+export type { PoseEstimator, PostureFrameResult, VideoFrame } from "./posture/session.js";
+
 export interface InferenceProvider {
   analyze(sessionId: string): Promise<AnalysisResult>;
 }

@@ -4,12 +4,15 @@
 
 ```
 ml/
+├── posture/        — On-device pose contract (keypoints, ONNX I/O)
 ├── training/       — Model training scripts and configs
 ├── datasets/       — Dataset manifests and preprocessing scripts (NOT raw data)
 ├── eval/           — Evaluation scripts and metrics
 ├── labeling/       — Labeling tool configs and schemas
 └── model-registry/ — Exported model artifacts and metadata
 ```
+
+The on-device posture model is specified in `posture/`. The phone runs it from `packages/inference/src/posture`. See `docs/adr/004-on-device-posture.md`.
 
 ## Important
 

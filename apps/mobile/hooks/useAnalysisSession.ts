@@ -1,12 +1,14 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { CaptureSession, type CaptureState } from "@unbundle/capture";
-import { MockInferenceProvider } from "@unbundle/inference";
 import {
-  createSession,
-  endSession,
-  uploadClip,
-  analyzeSession,
-} from "@unbundle/api-client";
+  MockInferenceProvider,
+  OnDevicePostureSession,
+  applyPostureEvidence,
+  createPoseEstimator,
+  type PostureFrameResult,
+  type VideoFrame,
+} from "@unbundle/inference";
+import { createSession, endSession, uploadClip, analyzeSession } from "@unbundle/api-client";
 import type { AnalysisResult, CaptureMode } from "@unbundle/domain";
 import { Platform } from "react-native";
 import { usePermissions } from "./usePermissions";
@@ -23,6 +25,9 @@ export function useAnalysisSession() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const postureSessionRef = useRef(new OnDevicePostureSession(createPoseEstimator()));
+  const postureFrameRef = useRef<PostureFrameResult | null>(null);
+  const [postureFrame, setPostureFrame] = useState<PostureFrameResult | null>(null);
 
   const { requestPermissions, isReady, micStatus, cameraStatus } = usePermissions();
   const { startRecording, stopRecording, cancelRecording, recordingUri, isRecording } =
@@ -39,10 +44,36 @@ export function useAnalysisSession() {
     };
   }, []);
 
+  useEffect(() => {
+    if (state !== "recording") return;
+    const posture = postureSessionRef.current;
+    posture.reset();
+    postureFrameRef.current = null;
+    setPostureFrame(null);
+    if (posture.source !== "preview") return;
+
+    let cancelled = false;
+    const tick = () => {
+      void posture.ingest({ width: 192, height: 192, timestampMs: Date.now() }).then((frame) => {
+        if (cancelled) return;
+        postureFrameRef.current = frame;
+        setPostureFrame(frame);
+      });
+    };
+    tick();
+    const id = setInterval(tick, 350);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [state]);
+
   const start = useCallback(async () => {
     const session = sessionRef.current;
     setResult(null);
     setSessionId(null);
+    postureFrameRef.current = null;
+    setPostureFrame(null);
     session.start();
 
     try {
@@ -87,6 +118,7 @@ export function useAnalysisSession() {
 
     try {
       await stopRecording();
+      const postureReading = postureFrameRef.current?.reading ?? null;
       session.stop();
 
       let analysisResult: AnalysisResult;
@@ -105,6 +137,10 @@ export function useAnalysisSession() {
         analysisResult = await mockInference.analyze("mock-session");
       }
 
+      if (postureReading) {
+        analysisResult = applyPostureEvidence(analysisResult, postureReading);
+      }
+
       setResult(analysisResult);
       session.complete();
     } catch {
@@ -119,10 +155,19 @@ export function useAnalysisSession() {
     }
     await cancelRecording();
     sessionRef.current.cancel();
+    postureSessionRef.current.reset();
+    postureFrameRef.current = null;
+    setPostureFrame(null);
     setElapsedMs(0);
     setResult(null);
     setSessionId(null);
   }, [cancelRecording]);
+
+  const pushVideoFrame = useCallback(async (frame: VideoFrame) => {
+    const result = await postureSessionRef.current.ingest(frame);
+    postureFrameRef.current = result;
+    setPostureFrame(result);
+  }, []);
 
   return {
     state,
@@ -136,5 +181,7 @@ export function useAnalysisSession() {
     micStatus,
     cameraStatus,
     isRecording,
+    postureFrame,
+    pushVideoFrame,
   };
 }
