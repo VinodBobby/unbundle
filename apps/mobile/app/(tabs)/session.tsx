@@ -30,7 +30,9 @@ export default function SessionScreen() {
     pushLivePose,
   } = useAnalysisSession({ liveKeypointModel: live?.keypointModel ?? null });
   poseSink.current = pushLivePose;
-  const showPosture = postureFrame !== null || (state === "recording" && live !== null);
+  // A failed analysis shows its error and Retry instead of the last posture frame.
+  const showPosture =
+    state !== "error" && (postureFrame !== null || (state === "recording" && live !== null));
 
   if (!isAuthenticated) {
     return (

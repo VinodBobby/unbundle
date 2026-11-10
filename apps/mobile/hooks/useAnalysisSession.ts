@@ -89,19 +89,22 @@ export function useAnalysisSession({ liveKeypointModel = null }: AnalysisSession
     setSessionId(null);
     postureFrameRef.current = null;
     setPostureFrame(null);
+    // Retry from an error, or a new capture after a result, starts from idle.
+    session.reset();
     session.start();
 
     try {
-      if (!isReady) {
-        await requestPermissions();
-      }
+      const cameraGranted = isReady || (await requestPermissions()).camera === "granted";
+      // The session screen mounts the camera whenever camera permission is granted.
+      const captureMode: CaptureMode = cameraGranted ? "audio-video" : "audio-only";
+      session.setCaptureMode(captureMode);
       session.permissionsGranted();
 
       // Create server-side session if authenticated
       if (isAuthenticated && selectedDog) {
         const serverSession = await createSession(client, {
           dogProfileId: selectedDog.id,
-          captureMode: "audio-only" as CaptureMode,
+          captureMode,
           deviceInfo: {
             platform: Platform.OS as "ios" | "android",
             osVersion: String(Platform.Version),
