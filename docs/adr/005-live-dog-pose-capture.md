@@ -6,7 +6,7 @@ Accepted. Steps 1 and 2 of the plan below are implemented; both still need a run
 
 ## Context
 
-ADR-004 defined a 17-point dog skeleton and a geometry head that reads tail, ears, stance and head height from it. Until now the skeleton came from canned example poses.
+ADR-004 defined a 22-point dog skeleton (17 points at first; ear bases, tail midpoint, chin and tongue tip were appended) and a geometry head that reads tail, ears, stance and head height from it. Until now the skeleton came from canned example poses.
 
 A survey of ready-made models found:
 
@@ -44,11 +44,14 @@ These packages need a development build, not Expo Go. `expo-build-properties` ra
 | ------------------- | --------------------------------------------------------------------------- |
 | nose                | `nose`                                                                      |
 | ear tips            | `leftEarTop`, `rightEarTop`                                                 |
+| ear bases           | `leftEarBottom`, `rightEarBottom`                                           |
 | withers             | `neck`                                                                      |
 | elbows, front paws  | `*FrontElbow`, `*FrontPaw`                                                  |
 | stifle, hock        | `*BackElbow` / `*BackKnee`, whichever is nearer the tail base is the stifle |
 | hind paws           | `*BackPaw`                                                                  |
 | tail base, tail tip | `tailTop` / `tailBottom`, whichever is nearer the hind legs is the base     |
+| tail midpoint       | `tailMiddle`                                                                |
+| chin, tongue tip    | none; Vision has no mouth joints                                            |
 | loin                | midpoint of withers and tail base                                           |
 
 Apple does not document which tail end `tailTop` is, or which hind joint is the stifle. The adapter resolves both from geometry instead of trusting the names. Instance count only includes observations with confidence of at least 0.3.
@@ -77,6 +80,20 @@ Readings carry `modelVersion` `posture-geometry-v1+efficientdet-lite0+rtmpose-m-
 
 `ml/posture/export_android_models.py` downloads both sources with pinned SHA-256s: the official OpenMMLab ONNX and the TF Task Library detector. It fixes the shapes, simplifies the graph, and converts with onnx2tf. It fails unless every TFLite keypoint argmax matches ONNX. `ml/posture/verify_android_pipeline.py` runs the TypeScript pipeline and a NumPy reference on photos with the same TFLite files and compares the keypoints.
 
+### Which sources fill the head and tail points
+
+| Point         | Apple Vision (iOS) | RTMPose AP-10K (Android prototype) | Dog-Pose 24 (step 3 candidate) |
+| ------------- | ------------------ | ---------------------------------- | ------------------------------ |
+| Ear tips      | yes                | no                                 | yes                            |
+| Ear bases     | yes                | no                                 | yes                            |
+| Tail base     | yes                | yes                                | yes                            |
+| Tail midpoint | yes                | no                                 | no                             |
+| Tail tip      | yes                | no                                 | yes                            |
+| Chin          | no                 | no                                 | yes                            |
+| Tongue tip    | no                 | no                                 | no                             |
+
+No surveyed model outputs a tongue point, so `mouth` stays unknown on live frames until a model is trained on labeled tongue tips. The contract slot exists now so labeling can start. A chin from a step 3 model gives open versus closed mouth without a tongue point.
+
 ### Shared changes in the posture head
 
 - `DogPose.aspect` carries width over height of the upright frame. Geometry rescales x before measuring angles and lengths, so portrait frames read the same as square ones.
@@ -88,7 +105,7 @@ Readings carry `modelVersion` `posture-geometry-v1+efficientdet-lite0+rtmpose-m-
 
 Done on Linux, without a phone:
 
-- 43 unit tests in `@unbundle/inference`: adapters, tail and hind-leg reordering, orientation mapping (pixels and points agree for all four orientations), cover projection, aspect-corrected geometry, left-facing mirrors of every fixture, crop and normalization, SimCC decode, detector parsing, and the pipeline with fake models.
+- 57 unit tests in `@unbundle/inference`: adapters, ear direction from base to tip (including hanging drop ears), the tail midpoint fallback, mouth and tongue readings, tail and hind-leg reordering, orientation mapping (pixels and points agree for all four orientations), cover projection, aspect-corrected geometry, left-facing mirrors of every fixture, crop and normalization, SimCC decode, detector parsing, and the pipeline with fake models.
 - `pnpm typecheck` and `pnpm lint` across the workspace, including the app hooks against the real VisionCamera, worklets and Nitro type definitions.
 - Nitrogen generated the iOS bindings for `DogPoseDetector`. Expo autolinking resolves `@unbundle/native-dog-ml` on iOS only and `react-native-fast-tflite` on Android only.
 - The RTMPose TFLite conversion matches ONNX on every keypoint argmax: max difference 1.7e-6 at float32 and 9e-4 at float16.
@@ -107,7 +124,7 @@ Not yet done:
 | 1    | iOS live skeleton through Apple Vision and VisionCamera v5                  | Code in place. Device run needed: confirm the overlay sits on the dog, the tail and stifle resolve, and frame time stays under about 30 ms on iPhone 12 or newer                                                                |
 | 2    | Android prototype behind the flag: EfficientDet-Lite0 plus RTMPose-m AP-10K | Code and model export in place, verified on photos. Needs the TFLite file hosted internally, the URL set in EAS, and a run on a Vulkan-capable Android 8+ phone                                                                 |
 | 3    | Android production decision                                                 | Open. Options: Ultralytics Enterprise License with YOLO26n-pose trained on Dog-Pose (24 points, includes ears and tail; image rights still to clear), or RTMPose-s / Lite-HRNet (Apache-2.0) trained on clips we hold rights to |
-| 4    | Calibration                                                                 | Open. Collect consented, labeled owner clips in the 17-point contract. Tune thresholds and a confidence scale per keypoint source (Apple, AP-10K) before posture cues influence results                                         |
+| 4    | Calibration                                                                 | Open. Collect consented, labeled owner clips in the 22-point contract, including chin and tongue tip. Tune thresholds and a confidence scale per keypoint source (Apple, AP-10K) before posture cues influence results          |
 
 ## Risks
 

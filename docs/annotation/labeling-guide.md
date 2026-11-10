@@ -21,6 +21,7 @@ Use these cue strings when they fit, so labels match the on-device posture head:
 - ears forward, ears neutral, ears back, ears flattened
 - standing posture, play bow, crouched posture, lying posture
 - weight shifted forward, head raised
+- mouth closed, mouth open, tongue out
 
 ## Handling Ambiguous Clips
 
@@ -43,3 +44,12 @@ Flag clips for canine behavior advisor review when:
 - Target agreement: >= 70% on arousal and valence
 - Each clip should be labeled by at least 2 independent annotators
 - Disagreements are resolved by the canine behavior advisor
+
+## Head and Tail Keypoints
+
+When labeling keypoints, mark these in addition to the body points:
+
+- **Ear base and ear tip** for each visible ear. The base is where the ear leaves the skull; the tip is the farthest point of the ear flap. Label drop ears the same way, even when the tip hangs below the base.
+- **Tail base, tail midpoint, tail tip.** The midpoint is halfway along the tail, following its curve.
+- **Chin** at the front of the lower jaw.
+- **Tongue tip** only when the tongue shows past the lips. Leave it unlabeled when the mouth is closed.
