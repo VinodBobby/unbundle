@@ -24,6 +24,8 @@ export interface VideoFrame {
 
 export interface PoseEstimator {
   readonly source: KeypointSource;
+  /** Keypoint model name recorded in `modelVersion`, e.g. `apple-vision-animal-pose`. */
+  readonly keypointModel?: string;
   estimate(frame: VideoFrame): Promise<DogPose>;
   reset(): void;
 }
@@ -59,6 +61,22 @@ export function previewPoseAt(step: number, timestampMs: number): DogPose {
   if (block === 1) return standingAttention(timestampMs, phase);
   if (block === 2) return playBow(timestampMs);
   return distressCrouch(timestampMs);
+}
+
+/**
+ * Marks poses produced outside this package, such as a camera frame plugin
+ * that hands finished skeletons to `OnDevicePostureSession.ingestPose`.
+ */
+export class ExternalPoseSource implements PoseEstimator {
+  readonly source = "estimator" as const;
+
+  constructor(readonly keypointModel: string) {}
+
+  async estimate(frame: VideoFrame): Promise<DogPose> {
+    return emptyPose(frame.timestampMs);
+  }
+
+  reset(): void {}
 }
 
 export class OnnxPoseEstimator implements PoseEstimator {
@@ -145,7 +163,7 @@ export class OnDevicePostureSession {
     return {
       pose,
       segments: skeletonSegments(pose),
-      reading: interpretPoses(this.poses, this.estimator.source),
+      reading: interpretPoses(this.poses, this.estimator.source, this.estimator.keypointModel),
     };
   }
 }

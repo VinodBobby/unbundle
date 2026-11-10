@@ -41,7 +41,11 @@ export interface PostureReading {
 
 type ScoreMap = Record<LikelyState, number>;
 
-export function interpretPoses(poses: readonly DogPose[], source: KeypointSource): PostureReading {
+export function interpretPoses(
+  poses: readonly DogPose[],
+  source: KeypointSource,
+  keypointModel?: string,
+): PostureReading {
   const latest = poses[poses.length - 1];
   const features = latest ? featuresFromPose(latest) : hiddenFeatures();
   const samples = poses.map((pose) => featuresFromPose(pose));
@@ -82,8 +86,7 @@ export function interpretPoses(poses: readonly DogPose[], source: KeypointSource
   );
 
   return {
-    modelVersion:
-      source === "preview" ? `${POSTURE_MODEL_VERSION}+preview-keypoints` : POSTURE_MODEL_VERSION,
+    modelVersion: modelVersionFor(source, keypointModel),
     keypointSource: source,
     cues: cuesFor(features, motion, timestampMs),
     primaryEstimate: primary,
@@ -142,6 +145,11 @@ export function applyPostureEvidence(
     evidence: evidence.slice(0, 8),
     insufficientSignalFlags: flags,
   };
+}
+
+function modelVersionFor(source: KeypointSource, keypointModel: string | undefined): string {
+  if (source === "preview") return `${POSTURE_MODEL_VERSION}+preview-keypoints`;
+  return keypointModel ? `${POSTURE_MODEL_VERSION}+${keypointModel}` : POSTURE_MODEL_VERSION;
 }
 
 function scorePosture(features: PostureFeatures, motion: TailMotion): ScoreMap {

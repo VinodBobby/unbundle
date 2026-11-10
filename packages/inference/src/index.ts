@@ -42,12 +42,57 @@ export {
 } from "./posture/preprocess.js";
 export type { LetterboxMap } from "./posture/preprocess.js";
 export {
+  ExternalPoseSource,
   OnDevicePostureSession,
   OnnxPoseEstimator,
   PreviewPoseEstimator,
   createPoseEstimator,
   previewPoseAt,
 } from "./posture/session.js";
+export {
+  bufferPointToUpright,
+  coverTransform,
+  projectToView,
+  rotateSquareRgbToUpright,
+  uprightAspect,
+} from "./posture/frame.js";
+export type { CoverTransform, FrameOrientation } from "./posture/frame.js";
+export {
+  APPLE_ANIMAL_JOINTS,
+  APPLE_INSTANCE_CONFIDENCE_MIN,
+  poseFromAppleObservations,
+} from "./posture/sources/apple.js";
+export type {
+  AppleAnimalJoint,
+  AppleAnimalJointName,
+  AppleAnimalObservation,
+} from "./posture/sources/apple.js";
+export { AP10K_KEYPOINTS, poseFromAp10k } from "./posture/sources/ap10k.js";
+export type { SourcePoint } from "./posture/sources/common.js";
+export {
+  COCO_DOG_CLASS,
+  DETECTOR_INPUT_SIZE,
+  DOG_SCORE_MIN,
+  dogBoxes,
+  readDetectorOutputs,
+} from "./posture/android/detector.js";
+export type { DetectorOutputs, DogBox } from "./posture/android/detector.js";
+export {
+  POSE_BOX_PADDING,
+  POSE_CROP_SIZE,
+  RTMPOSE_MEAN,
+  RTMPOSE_STD,
+  cropPointToImage,
+  cropToPoseTensor,
+  downsampleSquareRgb,
+  layoutFromShape,
+  squareCropRegion,
+} from "./posture/android/crop.js";
+export type { CropRegion, TensorLayout } from "./posture/android/crop.js";
+export { SIMCC_SPLIT_RATIO, decodeSimcc } from "./posture/android/simcc.js";
+export { AP10K_PIPELINE_LABEL, Ap10kPosePipeline } from "./posture/android/pipeline.js";
+export type { Ap10kEstimate, SquareRgbFrame } from "./posture/android/pipeline.js";
+export type { TensorInfo, TensorModel } from "./posture/android/tensors.js";
 export type { PoseEstimator, PostureFrameResult, VideoFrame } from "./posture/session.js";
 
 export interface InferenceProvider {
