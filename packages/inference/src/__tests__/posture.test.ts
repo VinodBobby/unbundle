@@ -17,7 +17,7 @@ import {
   OnnxPoseEstimator,
   PreviewPoseEstimator,
 } from "../posture/session.js";
-import { DOG_BONES, DOG_KEYPOINTS, skeletonSegments } from "../posture/skeleton.js";
+import { DOG_BONES, DOG_KEYPOINTS, emptyPose, skeletonSegments } from "../posture/skeleton.js";
 import { createMockAnalysisResult } from "../stub.js";
 
 const SESSION_ID = "11111111-1111-4111-8111-111111111111";
@@ -188,6 +188,40 @@ describe("posture geometry", () => {
     const settled = read([...crowded, ...alone, standingAlert(700)]);
     expect(settled.tailMotion).toBe("still");
     expect(settled.primaryEstimate.likelyState).toBe("alert");
+  });
+
+  it("restarts tail motion when the dog is lost between frames", () => {
+    const still = [0, 100, 200].map((t) => standingAlert(t));
+    const otherDog = standingAlert(400);
+    otherDog.keypoints.forEach((kp) => {
+      if (kp.name === "tail_tip") kp.y = 0.62;
+    });
+    expect(read([...still, otherDog]).tailMotion).toBe("rapid");
+
+    const afterEmpty = read([...still, emptyPose(300), otherDog]);
+    expect(afterEmpty.tailMotion).toBe("unknown");
+    expect(afterEmpty.cues.map((c) => c.cue)).not.toContain("tail moving rapidly");
+
+    const hidden = standingAlert(300);
+    hidden.keypoints.forEach((kp) => {
+      if (kp.name === "withers") kp.confidence = 0.1;
+    });
+    expect(hidden.instanceCount).toBe(1);
+    expect(read([...still, hidden, otherDog]).tailMotion).toBe("unknown");
+
+    const regained = read([
+      ...still,
+      emptyPose(300),
+      otherDog,
+      ...[500, 600, 700].map((t) => {
+        const pose = standingAlert(t);
+        pose.keypoints.forEach((kp) => {
+          if (kp.name === "tail_tip") kp.y = 0.62;
+        });
+        return pose;
+      }),
+    ]);
+    expect(regained.tailMotion).toBe("still");
   });
 
   it("does not attribute one animal's cues to the session when several dogs are in frame", () => {

@@ -49,7 +49,9 @@ export function interpretPoses(
 ): PostureReading {
   const latest = poses[poses.length - 1];
   const features = latest ? featuresFromPose(latest) : hiddenFeatures();
-  const motion = tailMotionFrom(unambiguousTail(poses).map((pose) => featuresFromPose(pose)));
+  const motion = tailMotionFrom(
+    continuousTrack(poses.map((pose) => [pose, featuresFromPose(pose)])),
+  );
   const scores = scorePosture(features, motion);
   const signal = features.dogVisible ? features.meanConfidence : 0;
   const motionFactor = motion === "unknown" ? 0.92 : 1;
@@ -149,15 +151,24 @@ export function applyPostureEvidence(
 }
 
 /**
- * Poses after the last frame with several dogs. Earlier skeletons may belong
- * to another animal, so their tail positions must not count as this dog's wag.
- * Motion stays unknown until enough of these frames arrive.
+ * Features since the dog was last lost or confused with another: after the
+ * latest frame with no visible dog or several dogs. Skeletons before that may
+ * belong to a different animal, so their tail positions must not count as this
+ * dog's wag. Motion stays unknown until enough continuous frames arrive, which
+ * means a single missed detection also restarts it.
  */
-function unambiguousTail(poses: readonly DogPose[]): readonly DogPose[] {
-  for (let i = poses.length - 1; i >= 0; i--) {
-    if ((poses[i]?.instanceCount ?? 0) > 1) return poses.slice(i + 1);
+function continuousTrack(
+  frames: readonly (readonly [DogPose, PostureFeatures])[],
+): PostureFeatures[] {
+  let start = 0;
+  for (let i = frames.length - 1; i >= 0; i--) {
+    const [pose, features] = frames[i]!;
+    if (pose.instanceCount !== 1 || !features.dogVisible) {
+      start = i + 1;
+      break;
+    }
   }
-  return poses;
+  return frames.slice(start).map(([, features]) => features);
 }
 
 function modelVersionFor(source: KeypointSource, keypointModel: string | undefined): string {

@@ -129,6 +129,7 @@ Not yet done:
 ## Risks
 
 - The detector is a general COCO model. In a direct 320 resize it labeled the golden retriever "bear"; through the 512-to-320 path it labeled it "dog". Fluffy or partly hidden dogs may be missed until a dog-specific detector replaces it.
+- Tail motion only counts frames since the dog was last lost or seen with another dog, so a different animal's tail cannot read as this dog's wag. A single missed detection therefore restarts motion, which needs four continuous frames, about half a second at 8 Hz. Flickery detection will show motion as unknown more often.
 - AP-10K has no ears or tail tip, so the Android prototype can only report stance and head height. Most Android readings will be `uncertain`. That is acceptable under the 0.4 rule, but it is weak evidence.
 - Android `minSdkVersion` 26 drops Android 7 devices.
 - `react-native-worklets` 0.8.3 is below the version VisionCamera's worklets plugin was built against. The shared surface is identical today, but a VisionCamera upgrade must recheck it.
