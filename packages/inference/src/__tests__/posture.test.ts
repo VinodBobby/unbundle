@@ -171,6 +171,25 @@ describe("posture geometry", () => {
     expect(reading.insufficientSignalFlags).toContain("multiple-dogs-detected");
   });
 
+  it("drops tail motion from frames that had several dogs", () => {
+    const crowded = Array.from({ length: 4 }, (_, i) => {
+      const pose = standingAttention(i * 100, i);
+      pose.instanceCount = 2;
+      return pose;
+    });
+    const wagging = read(crowded.map((pose) => ({ ...pose, instanceCount: 1 })));
+    expect(wagging.tailMotion === "slow" || wagging.tailMotion === "rapid").toBe(true);
+
+    const alone = [400, 500, 600].map((t) => standingAlert(t));
+    const afterCrowd = read([...crowded, ...alone]);
+    expect(afterCrowd.tailMotion).toBe("unknown");
+    expect(afterCrowd.primaryEstimate.likelyState).not.toBe("attention-seeking");
+
+    const settled = read([...crowded, ...alone, standingAlert(700)]);
+    expect(settled.tailMotion).toBe("still");
+    expect(settled.primaryEstimate.likelyState).toBe("alert");
+  });
+
   it("does not attribute one animal's cues to the session when several dogs are in frame", () => {
     const pose = playBow(0);
     pose.instanceCount = 2;

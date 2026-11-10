@@ -49,8 +49,7 @@ export function interpretPoses(
 ): PostureReading {
   const latest = poses[poses.length - 1];
   const features = latest ? featuresFromPose(latest) : hiddenFeatures();
-  const samples = poses.map((pose) => featuresFromPose(pose));
-  const motion = tailMotionFrom(samples);
+  const motion = tailMotionFrom(unambiguousTail(poses).map((pose) => featuresFromPose(pose)));
   const scores = scorePosture(features, motion);
   const signal = features.dogVisible ? features.meanConfidence : 0;
   const motionFactor = motion === "unknown" ? 0.92 : 1;
@@ -147,6 +146,18 @@ export function applyPostureEvidence(
     evidence: evidence.slice(0, 8),
     insufficientSignalFlags: flags,
   };
+}
+
+/**
+ * Poses after the last frame with several dogs. Earlier skeletons may belong
+ * to another animal, so their tail positions must not count as this dog's wag.
+ * Motion stays unknown until enough of these frames arrive.
+ */
+function unambiguousTail(poses: readonly DogPose[]): readonly DogPose[] {
+  for (let i = poses.length - 1; i >= 0; i--) {
+    if ((poses[i]?.instanceCount ?? 0) > 1) return poses.slice(i + 1);
+  }
+  return poses;
 }
 
 function modelVersionFor(source: KeypointSource, keypointModel: string | undefined): string {
