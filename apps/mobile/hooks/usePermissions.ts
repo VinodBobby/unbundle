@@ -45,8 +45,11 @@ export function usePermissions() {
       Audio.requestPermissionsAsync(),
       Camera.requestCameraPermissionsAsync(),
     ]);
-    setMicStatus(mapStatus(micResult.status));
-    setCameraStatus(mapStatus(cameraResult.status));
+    const mic = mapStatus(micResult.status);
+    const camera = mapStatus(cameraResult.status);
+    setMicStatus(mic);
+    setCameraStatus(camera);
+    return { mic, camera };
   }, []);
 
   const isReady = micStatus === "granted" && cameraStatus === "granted";

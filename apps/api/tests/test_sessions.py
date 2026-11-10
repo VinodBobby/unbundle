@@ -13,13 +13,13 @@ async def test_health_check(client):
 @pytest.mark.asyncio
 async def test_sessions_list_requires_auth(client):
     response = await client.get("/v1/sessions/")
-    assert response.status_code == 403  # HTTPBearer returns 403 when no credentials
+    assert response.status_code == 401
 
 
 @pytest.mark.asyncio
 async def test_dog_profiles_list_requires_auth(client):
     response = await client.get("/v1/dog-profiles/")
-    assert response.status_code == 403
+    assert response.status_code == 401
 
 
 @pytest.mark.asyncio
@@ -33,7 +33,7 @@ async def test_sessions_create_requires_auth(client):
             "device_model": "iPhone 15",
         },
     })
-    assert response.status_code == 403
+    assert response.status_code == 401
 
 
 @pytest.mark.asyncio

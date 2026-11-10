@@ -4,6 +4,7 @@
 
 - Session-based audio capture (foreground only)
 - Optional video overlay for body language
+- On-device posture estimate from a 22-point skeleton (ears, tail and mouth included): Apple Vision keypoints on iOS 17+, a flagged TFLite prototype on internal Android builds, example skeleton elsewhere
 - One dog per session
 - Structured confidence-scored analysis results
 - Dog profile management (CRUD)
@@ -16,7 +17,7 @@
 
 - Multi-dog detection and separation
 - Background listening / always-on capture
-- On-device ML inference (stub for now, ONNX later)
+- Bundled pose-network weights (keypoints run through ONNX once a detector is exported; audio inference stays stubbed)
 - Payment or subscription features
 - Social features (sharing, community)
 - Veterinary integrations

@@ -5,13 +5,15 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "http://localhost:8000"
+        "EXPO_PUBLIC_API_BASE_URL": "http://localhost:8000",
+        "EXPO_PUBLIC_ANDROID_POSE_PROTOTYPE": "1"
       }
     },
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://api-staging.unbundle.app"
+        "EXPO_PUBLIC_API_BASE_URL": "https://api-staging.unbundle.app",
+        "EXPO_PUBLIC_ANDROID_POSE_PROTOTYPE": "1"
       }
     },
     "production": {

@@ -43,6 +43,14 @@ export class CaptureSession {
     return this._captureMode;
   }
 
+  /** Fixed once recording starts; set it after permissions resolve. */
+  setCaptureMode(mode: CaptureMode): void {
+    if (this._state === "recording" || this._state === "stopping" || this._state === "processing") {
+      throw new Error(`Cannot change capture mode while ${this._state}`);
+    }
+    this._captureMode = mode;
+  }
+
   get elapsedMs(): number {
     if (!this._startedAt) return 0;
     const end = this._stoppedAt ?? Date.now();

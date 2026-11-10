@@ -4,7 +4,15 @@ from datetime import datetime, timezone
 
 from app.schemas.analysis import DISCLAIMER_TEXT
 
-LIKELY_STATES = ["alert", "play", "attention-seeking", "frustration", "distress", "discomfort", "uncertain"]
+LIKELY_STATES = [
+    "alert",
+    "play",
+    "attention-seeking",
+    "frustration",
+    "distress",
+    "discomfort",
+    "uncertain",
+]
 VOCALIZATION_TYPES = ["bark", "whine", "growl", "howl", "yelp", "pant", "other"]
 AROUSAL_LEVELS = ["low", "medium", "high"]
 VALENCES = ["positive", "neutral", "negative"]
@@ -49,7 +57,8 @@ def create_mock_analysis(session_id: str) -> dict:
         "overall_confidence": primary_confidence,
         "insufficient_signal_flags": [],
         "evidence": [
-            f"Detected {random.choice(VOCALIZATION_TYPES)} with {random.choice(AROUSAL_LEVELS)} arousal",
+            f"Detected {random.choice(VOCALIZATION_TYPES)} with "
+            f"{random.choice(AROUSAL_LEVELS)} arousal",
             f"Body posture suggests {random.choice(VALENCES)} valence",
         ],
         "suggested_next_step": (

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["unbundle", "dogpose"],
+  "ios": {
+    "iosModuleName": "UnbundleDogPose"
+  },
+  "android": {
+    "androidNamespace": ["unbundle", "dogpose"],
+    "androidCxxLibName": "UnbundleDogPose"
+  },
+  "autolinking": {
+    "DogPoseDetector": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridDogPoseDetector"
+      }
+    }
+  },
+  "ignorePaths": ["**/node_modules"]
+}

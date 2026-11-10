@@ -1,0 +1,32 @@
+{
+  "name": "@unbundle/native-dog-ml",
+  "version": "0.1.0",
+  "private": true,
+  "description": "On-device dog body pose from Apple Vision as a VisionCamera frame plugin.",
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/VinodBobby/unbundle",
+  "author": "Unbundle",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "react-native": "./src/index.ts",
+  "source": "./src/index.ts",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/",
+    "specs": "nitrogen --logLevel=\"info\"",
+    "clean": "rm -rf dist .turbo *.tsbuildinfo"
+  },
+  "peerDependencies": {
+    "react-native": "*",
+    "react-native-nitro-modules": "*",
+    "react-native-vision-camera": "*"
+  },
+  "devDependencies": {
+    "nitrogen": "0.37.2",
+    "react-native": "0.83.4",
+    "react-native-nitro-image": "0.15.2",
+    "react-native-nitro-modules": "0.37.2",
+    "react-native-vision-camera": "5.2.4"
+  }
+}
