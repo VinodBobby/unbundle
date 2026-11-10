@@ -59,6 +59,8 @@ While a session is recording, `OnDevicePostureSession` accepts each `VideoFrame`
 
 When the estimator saw the dog, posture cues and evidence are appended to the audio result. The audio primary estimate is left as-is.
 
+Live keypoints from camera frames (Apple Vision on iOS, a flagged TFLite prototype on Android) are described in ADR-005.
+
 Camera preview is mounted only while the session is recording, then unmounted. Frames and keypoints are kept in memory for the open session and discarded on cancel. They are not uploaded and they are not analytics properties.
 
 ## Consequences

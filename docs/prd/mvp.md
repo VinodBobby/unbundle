@@ -4,7 +4,7 @@
 
 - Session-based audio capture (foreground only)
 - Optional video overlay for body language
-- On-device posture estimate from a 17-point skeleton (geometry head now, pose-network weights when trained)
+- On-device posture estimate from a 17-point skeleton: Apple Vision keypoints on iOS 17+, a flagged TFLite prototype on internal Android builds, example skeleton elsewhere
 - One dog per session
 - Structured confidence-scored analysis results
 - Dog profile management (CRUD)
