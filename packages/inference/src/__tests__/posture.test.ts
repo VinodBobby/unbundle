@@ -173,7 +173,10 @@ describe("posture geometry", () => {
 
   it("draws a segment for every visible bone", () => {
     const segments = skeletonSegments(standingAlert(0));
-    expect(segments).toHaveLength(DOG_BONES.length);
+    // The alert fixture has every point except the tongue tip.
+    expect(segments).toHaveLength(DOG_BONES.length - 1);
+    expect(segments.some((s) => s.to === "tongue_tip")).toBe(false);
+    expect(segments.some((s) => s.from === "left_ear_base" && s.to === "left_ear_tip")).toBe(true);
     const back = segments.find((segment) => segment.from === "withers" && segment.to === "loin");
     expect(back).toMatchObject({ x1: 0.62, y1: 0.38, x2: 0.45, y2: 0.4 });
   });
@@ -185,7 +188,18 @@ describe("posture geometry", () => {
     tail!.confidence = 0.1;
     const segments = skeletonSegments(pose);
     expect(segments.some((segment) => segment.to === "tail_tip")).toBe(false);
-    expect(segments.length).toBe(DOG_BONES.length - 1);
+    expect(segments.length).toBe(DOG_BONES.length - 2);
+  });
+
+  it("bridges ear and tail lines when the middle point is missing", () => {
+    const pose = standingAlert(0);
+    for (const kp of pose.keypoints) {
+      if (kp.name === "left_ear_base" || kp.name === "tail_mid") kp.confidence = 0;
+    }
+    const segments = skeletonSegments(pose);
+    expect(segments.some((s) => s.from === "nose" && s.to === "left_ear_tip")).toBe(true);
+    expect(segments.some((s) => s.from === "tail_base" && s.to === "tail_tip")).toBe(true);
+    expect(segments.some((s) => s.from === "nose" && s.to === "right_ear_tip")).toBe(false);
   });
 
   it("builds an analysis result that includes the disclaimer", () => {
@@ -221,7 +235,7 @@ describe("posture geometry", () => {
 });
 
 describe("pose network contract", () => {
-  it("lists 17 keypoints in detector order", () => {
+  it("lists 22 keypoints in detector order, with the additions last", () => {
     expect(DOG_KEYPOINTS).toEqual([
       "nose",
       "left_ear_tip",
@@ -240,6 +254,11 @@ describe("pose network contract", () => {
       "right_hock",
       "left_hind_paw",
       "right_hind_paw",
+      "left_ear_base",
+      "right_ear_base",
+      "tail_mid",
+      "chin",
+      "tongue_tip",
     ]);
   });
 

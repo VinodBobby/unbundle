@@ -23,7 +23,7 @@ export const AP10K_KEYPOINTS = [
 ] as const;
 
 /**
- * Map AP-10K points onto the 17-point contract.
+ * Map AP-10K points onto the 22-point contract.
  *
  * On side-view dogs RTMPose AP-10K places "shoulder" mid-foreleg, "hip" at the
  * stifle and "knee" at the hock, so those are the joints used. AP-10K has no ear

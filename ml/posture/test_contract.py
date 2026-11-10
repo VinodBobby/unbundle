@@ -1,5 +1,6 @@
 from contract import (
     BONES,
+    BRIDGE_BONES,
     KEYPOINT_CONFIDENCE_MIN,
     KEYPOINTS,
     POSE_INPUT_NAME,
@@ -10,18 +11,21 @@ from contract import (
 
 
 def test_keypoint_order_matches_runtime():
-    assert len(KEYPOINTS) == 17
+    assert len(KEYPOINTS) == 22
     assert KEYPOINTS[0] == "nose"
     assert KEYPOINTS[3] == "withers"
     assert KEYPOINTS[9] == "tail_base"
-    assert len(set(KEYPOINTS)) == 17
+    assert KEYPOINTS[17:] == ("left_ear_base", "right_ear_base", "tail_mid", "chin", "tongue_tip")
+    assert len(set(KEYPOINTS)) == 22
 
 
 def test_bones_reference_known_keypoints():
-    assert len(BONES) == 16
+    assert len(BONES) == 21
     for start, end in BONES:
         assert start in KEYPOINTS
         assert end in KEYPOINTS
+    for start, end, via in BRIDGE_BONES:
+        assert {start, end, via} <= set(KEYPOINTS)
 
 
 def test_export_names():

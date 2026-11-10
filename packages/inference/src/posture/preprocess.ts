@@ -62,7 +62,7 @@ export function modelPointToImage(
 }
 
 /**
- * Decode the pose network output `[1, 17, 3]` in input-square coordinates
+ * Decode the pose network output `[1, 22, 3]` in input-square coordinates
  * back into image-normalized keypoints. Order matches `DOG_KEYPOINTS`.
  */
 export function poseFromModelOutput(

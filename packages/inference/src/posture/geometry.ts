@@ -29,18 +29,33 @@ export const WEIGHT_BACK_Y = -0.08;
 export const TAIL_MOTION_SLOW = 0.04;
 export const TAIL_MOTION_RAPID = 0.11;
 export const MOTION_MIN_FRAMES = 4;
+/** The tail midpoint sits about halfway out, so its offsets are doubled to read like the tip. */
+export const TAIL_MID_REACH = 0.5;
+/**
+ * Ear base-to-tip direction in the spine frame, as unit components toward the
+ * head (x) and up (y). A drop ear hanging down reads neutral, not flattened.
+ */
+export const EAR_DIR_FLAT_X = -0.5;
+export const EAR_DIR_FLAT_UP = 0.5;
+export const EAR_DIR_BACK_X = -0.2;
+export const EAR_DIR_FORWARD_X = 0.15;
+export const EAR_DIR_FORWARD_UP = 0.3;
+/** Nose-to-chin gap over torso length. */
+export const MOUTH_OPEN_MIN = 0.16;
 
 export type TailCarriage = "high" | "level" | "low" | "tucked" | "unknown";
 export type EarSet = "forward" | "neutral" | "back" | "flattened" | "unknown";
 export type BodyPosture = "standing" | "play-bow" | "crouched" | "lying" | "unknown";
 export type WeightShift = "forward" | "centered" | "back" | "unknown";
 export type TailMotion = "still" | "slow" | "rapid" | "unknown";
+export type MouthState = "closed" | "open" | "tongue-out" | "unknown";
 
 export interface PostureFeatures {
   tailCarriage: TailCarriage;
   earSet: EarSet;
   body: BodyPosture;
   weight: WeightShift;
+  mouth: MouthState;
   /** Tail-tip height in the spine frame, divided by torso length. Negative sits above the back. */
   tailOffset: number | null;
   meanConfidence: number;
@@ -125,6 +140,22 @@ function pickSide(
   return usable(other) ? other : undefined;
 }
 
+/** Ear tip with the base from the same side, preferring the side facing the camera. */
+function pickEar(
+  pose: DogPose,
+  side: "left" | "right",
+): { tip: DogKeypoint | undefined; base: DogKeypoint | undefined } {
+  const order: ("left" | "right")[] = side === "left" ? ["left", "right"] : ["right", "left"];
+  for (const s of order) {
+    const tip = keypointByName(pose, s === "left" ? "left_ear_tip" : "right_ear_tip");
+    if (usable(tip)) {
+      const base = keypointByName(pose, s === "left" ? "left_ear_base" : "right_ear_base");
+      return { tip, base: usable(base) ? base : undefined };
+    }
+  }
+  return { tip: undefined, base: undefined };
+}
+
 function meanConfidence(points: readonly (DogKeypoint | undefined)[], pose: DogPose): number {
   const visible = points.filter(usable);
   if (visible.length === 0) {
@@ -143,6 +174,7 @@ const UNKNOWN: Omit<PostureFeatures, "meanConfidence"> = {
   earSet: "unknown",
   body: "unknown",
   weight: "unknown",
+  mouth: "unknown",
   tailOffset: null,
   dogVisible: false,
 };
@@ -179,7 +211,10 @@ export function featuresFromPose(input: DogPose): PostureFeatures {
     sideScore(pose, "left") >= sideScore(pose, "right") ? "left" : "right";
   const nose = keypointByName(pose, "nose");
   const tailTip = keypointByName(pose, "tail_tip");
-  const ear = pickSide(pose, side, "left_ear_tip", "right_ear_tip");
+  const tailMid = keypointByName(pose, "tail_mid");
+  const { tip: ear, base: earBase } = pickEar(pose, side);
+  const chin = keypointByName(pose, "chin");
+  const tongue = keypointByName(pose, "tongue_tip");
   const elbow = pickSide(pose, side, "left_elbow", "right_elbow");
   const frontPaw = pickSide(pose, side, "left_front_paw", "right_front_paw");
   const stifle = pickSide(pose, side, "left_stifle", "right_stifle");
@@ -223,10 +258,12 @@ export function featuresFromPose(input: DogPose): PostureFeatures {
 
   let tailCarriage: TailCarriage = "unknown";
   let tailOffset: number | null = null;
-  if (usable(tailTip)) {
-    const tip = toSpine(tailTip, tailBase, basis);
-    const tailX = tip.x / basis.len;
-    const tailY = tip.y / basis.len;
+  const tailPoint = usable(tailTip) ? tailTip : usable(tailMid) ? tailMid : undefined;
+  if (tailPoint) {
+    const reach = tailPoint === tailTip ? 1 : TAIL_MID_REACH;
+    const tip = toSpine(tailPoint, tailBase, basis);
+    const tailX = tip.x / basis.len / reach;
+    const tailY = tip.y / basis.len / reach;
     tailOffset = tailY;
     if (tailX > TAIL_TUCK_X && tailY > TAIL_TUCK_Y) tailCarriage = "tucked";
     else if (tailY < TAIL_HIGH_MAX) tailCarriage = "high";
@@ -235,7 +272,21 @@ export function featuresFromPose(input: DogPose): PostureFeatures {
   }
 
   let earSet: EarSet = "unknown";
-  if (usable(ear)) {
+  if (usable(ear) && usable(earBase)) {
+    const tipPt = toSpine(ear, tailBase, basis);
+    const basePt = toSpine(earBase, tailBase, basis);
+    const dx = tipPt.x - basePt.x;
+    const up = basePt.y - tipPt.y;
+    const len = Math.hypot(dx, up);
+    if (len > 1e-4) {
+      const ux = dx / len;
+      const uy = up / len;
+      if (ux < EAR_DIR_FLAT_X && uy < EAR_DIR_FLAT_UP) earSet = "flattened";
+      else if (ux < EAR_DIR_BACK_X) earSet = "back";
+      else if (ux > EAR_DIR_FORWARD_X && uy > EAR_DIR_FORWARD_UP) earSet = "forward";
+      else earSet = "neutral";
+    }
+  } else if (usable(ear)) {
     const earPt = toSpine(ear, tailBase, basis);
     const withersPt = toSpine(withers, tailBase, basis);
     const earX = (earPt.x - withersPt.x) / basis.len;
@@ -244,6 +295,13 @@ export function featuresFromPose(input: DogPose): PostureFeatures {
     else if (earX < EAR_FLAT_X && earY > EAR_FLAT_Y) earSet = "flattened";
     else if (earX < EAR_BACK_X) earSet = "back";
     else earSet = "neutral";
+  }
+
+  let mouth: MouthState = "unknown";
+  if (usable(tongue)) {
+    mouth = "tongue-out";
+  } else if (usable(nose) && usable(chin)) {
+    mouth = dist(nose, chin) / basis.len >= MOUTH_OPEN_MIN ? "open" : "closed";
   }
 
   let weight: WeightShift = "unknown";
@@ -261,9 +319,10 @@ export function featuresFromPose(input: DogPose): PostureFeatures {
     earSet,
     body,
     weight,
+    mouth,
     tailOffset,
     meanConfidence: meanConfidence(
-      [withers, tailBase, nose, ear, tailTip, elbow, frontPaw, stifle, hindPaw],
+      [withers, tailBase, nose, ear, earBase, tailPoint, elbow, frontPaw, stifle, hindPaw],
       pose,
     ),
     dogVisible: true,

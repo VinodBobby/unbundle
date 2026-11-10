@@ -8,7 +8,7 @@ const detector = createDogPoseDetector(); // null on Android and below iOS 17
 const observations = detector.detect(frame);
 ```
 
-`detect` returns raw Apple joints. Map them onto the 17-point contract with `poseFromAppleObservations` from `@unbundle/inference`; this package imports no other workspace package.
+`detect` returns raw Apple joints. Map them onto the 22-point contract with `poseFromAppleObservations` from `@unbundle/inference`; this package imports no other workspace package.
 
 ## Changing the spec
 

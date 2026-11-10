@@ -56,7 +56,8 @@ export interface AppleAnimalObservation {
 export const APPLE_INSTANCE_CONFIDENCE_MIN = 0.3;
 
 /**
- * Map Apple Vision joints onto the 17-point contract.
+ * Map Apple Vision joints onto the 22-point contract. Ear base and tip come
+ * from `EarBottom` and `EarTop`; Vision has no chin or tongue joint.
  *
  * Apple does not document which tail end `tailTop` is, or whether `backElbow`
  * or `backKnee` is the stifle, so both are resolved from geometry: the tail
@@ -77,6 +78,8 @@ export function poseFromAppleObservations(
     nose: joints.nose,
     left_ear_tip: joints.leftEarTop,
     right_ear_tip: joints.rightEarTop,
+    left_ear_base: joints.leftEarBottom,
+    right_ear_base: joints.rightEarBottom,
     withers: joints.neck,
     left_elbow: joints.leftFrontElbow,
     right_elbow: joints.rightFrontElbow,
@@ -94,6 +97,7 @@ export function poseFromAppleObservations(
   ]);
   const tail = orderTail(joints.tailTop, joints.tailBottom, hindUpper, aspect);
   skeleton.tail_base = tail.base;
+  skeleton.tail_mid = joints.tailMiddle;
   skeleton.tail_tip = tail.tip;
 
   const left = orderHindLeg(joints.leftBackElbow, joints.leftBackKnee, tail.base, aspect);

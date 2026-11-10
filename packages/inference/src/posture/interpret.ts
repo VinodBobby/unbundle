@@ -11,6 +11,7 @@ import {
   tailMotionFrom,
   type BodyPosture,
   type EarSet,
+  type MouthState,
   type PostureFeatures,
   type TailCarriage,
   type TailMotion,
@@ -168,7 +169,10 @@ function scorePosture(features: PostureFeatures, motion: TailMotion): ScoreMap {
     return scores;
   }
 
-  if (features.body === "play-bow") scores.play += 0.7;
+  // The mouth only nudges a pattern the body already shows: panting also comes with heat and effort.
+  const mouthOpen = features.mouth === "open" || features.mouth === "tongue-out";
+
+  if (features.body === "play-bow") scores.play += mouthOpen ? 0.78 : 0.7;
 
   if (
     features.body === "standing" &&
@@ -176,7 +180,7 @@ function scorePosture(features: PostureFeatures, motion: TailMotion): ScoreMap {
     (motion === "slow" || motion === "rapid") &&
     (features.tailCarriage === "high" || features.tailCarriage === "level")
   ) {
-    scores["attention-seeking"] += motion === "rapid" ? 0.58 : 0.52;
+    scores["attention-seeking"] += (motion === "rapid" ? 0.58 : 0.52) + (mouthOpen ? 0.05 : 0);
   }
 
   if (
@@ -187,7 +191,7 @@ function scorePosture(features: PostureFeatures, motion: TailMotion): ScoreMap {
     features.tailCarriage !== "low" &&
     features.weight !== "forward"
   ) {
-    scores.alert += 0.64;
+    scores.alert += features.mouth === "closed" ? 0.68 : 0.64;
   }
 
   if (
@@ -312,17 +316,25 @@ function cuesFor(
     back: "head raised",
     unknown: null,
   };
+  const mouth: Record<MouthState, string | null> = {
+    closed: "mouth closed",
+    open: "mouth open",
+    "tongue-out": "tongue out",
+    unknown: null,
+  };
 
   const tailCue = tail[features.tailCarriage];
   const earCue = ears[features.earSet];
   const bodyCue = body[features.body];
   const weightCue = weight[features.weight];
+  const mouthCue = mouth[features.mouth];
   if (tailCue) add(tailCue);
   if (motion === "rapid") add("tail moving rapidly");
   if (motion === "slow") add("tail moving slowly");
   if (earCue) add(earCue);
   if (bodyCue) add(bodyCue);
   if (weightCue) add(weightCue);
+  if (mouthCue) add(mouthCue);
   return cues;
 }
 
@@ -372,6 +384,14 @@ function evidenceFor(
   if (features.weight === "forward") {
     lines.push("The head is lowered ahead of the shoulders, which suggests weight shifted forward");
   }
+  if (features.mouth === "tongue-out") {
+    lines.push(
+      "The tongue is showing. Panting can go with play or excitement, and also with heat or effort, so it is weighed lightly",
+    );
+  }
+  if (features.mouth === "open") {
+    lines.push("The mouth appears open, which may go with a relaxed or excited state");
+  }
   if (lines.length === 0) {
     lines.push("The visible posture is ambiguous, so the estimate stays uncertain");
   }
@@ -412,6 +432,7 @@ function hiddenFeatures(): PostureFeatures {
     earSet: "unknown",
     body: "unknown",
     weight: "unknown",
+    mouth: "unknown",
     tailOffset: null,
     meanConfidence: 0,
     dogVisible: false,

@@ -30,7 +30,7 @@ export interface Ap10kEstimate {
 
 /**
  * Android prototype: EfficientDet-Lite0 finds the dog, RTMPose-m AP-10K places
- * keypoints in a padded square crop, and the result maps onto the 17-point contract.
+ * keypoints in a padded square crop, and the result maps onto the 22-point contract.
  */
 export class Ap10kPosePipeline {
   constructor(

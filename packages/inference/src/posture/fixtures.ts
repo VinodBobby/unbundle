@@ -17,13 +17,17 @@ export function makePose(
   };
 }
 
-/** Standing, ears forward, tail level with the back, head near shoulder height. */
+/** Standing, ears pricked forward, tail level with the back, mouth closed. */
 export function standingAlert(timestampMs = 0): DogPose {
   return makePose(
     {
       nose: [0.84, 0.34],
+      chin: [0.82, 0.38],
+      left_ear_base: [0.71, 0.29],
+      right_ear_base: [0.68, 0.3],
       left_ear_tip: [0.74, 0.22],
       right_ear_tip: [0.7, 0.24],
+      tail_mid: [0.18, 0.41],
       withers: [0.62, 0.38],
       left_elbow: [0.58, 0.62],
       right_elbow: [0.6, 0.64],
@@ -54,11 +58,13 @@ export function standingAttention(timestampMs: number, phase: number): DogPose {
   };
 }
 
-/** Front lowered, hips raised, elbows bent, hind legs extended, tail above the back. */
+/** Front lowered, hips raised, elbows bent, hind legs extended, tail above the back, tongue out. */
 export function playBow(timestampMs = 0): DogPose {
   return makePose(
     {
       nose: [0.86, 0.66],
+      chin: [0.83, 0.74],
+      tongue_tip: [0.84, 0.78],
       left_ear_tip: [0.76, 0.48],
       right_ear_tip: [0.72, 0.5],
       withers: [0.62, 0.58],

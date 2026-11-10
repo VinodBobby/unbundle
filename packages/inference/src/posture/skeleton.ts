@@ -1,4 +1,7 @@
-/** 17-point dog skeleton shared by the pose network and the on-device posture head. */
+/**
+ * 22-point dog skeleton shared by the pose network and the on-device posture head.
+ * Points 18-22 were appended, so the first 17 indices are unchanged.
+ */
 export const DOG_KEYPOINTS = [
   "nose",
   "left_ear_tip",
@@ -17,18 +20,28 @@ export const DOG_KEYPOINTS = [
   "right_hock",
   "left_hind_paw",
   "right_hind_paw",
+  "left_ear_base",
+  "right_ear_base",
+  "tail_mid",
+  "chin",
+  "tongue_tip",
 ] as const;
 
 export type DogKeypointName = (typeof DOG_KEYPOINTS)[number];
 
 /** Bones drawn over the camera frame. Order is the overlay draw order. */
 export const DOG_BONES = [
-  ["left_ear_tip", "nose"],
-  ["right_ear_tip", "nose"],
+  ["nose", "left_ear_base"],
+  ["left_ear_base", "left_ear_tip"],
+  ["nose", "right_ear_base"],
+  ["right_ear_base", "right_ear_tip"],
+  ["nose", "chin"],
+  ["chin", "tongue_tip"],
   ["nose", "withers"],
   ["withers", "loin"],
   ["loin", "tail_base"],
-  ["tail_base", "tail_tip"],
+  ["tail_base", "tail_mid"],
+  ["tail_mid", "tail_tip"],
   ["withers", "left_elbow"],
   ["left_elbow", "left_front_paw"],
   ["withers", "right_elbow"],
@@ -40,6 +53,16 @@ export const DOG_BONES = [
   ["right_stifle", "right_hock"],
   ["right_hock", "right_hind_paw"],
 ] as const satisfies readonly (readonly [DogKeypointName, DogKeypointName])[];
+
+/**
+ * Drawn only when the middle point is not visible, so sources without ear
+ * bases or a tail midpoint still show the ear and tail lines.
+ */
+export const DOG_BRIDGE_BONES = [
+  ["nose", "left_ear_tip", "left_ear_base"],
+  ["nose", "right_ear_tip", "right_ear_base"],
+  ["tail_base", "tail_tip", "tail_mid"],
+] as const satisfies readonly (readonly [DogKeypointName, DogKeypointName, DogKeypointName])[];
 
 export const KEYPOINT_CONFIDENCE_MIN = 0.35;
 
@@ -88,16 +111,18 @@ export function emptyPose(timestampMs: number): DogPose {
   };
 }
 
+function visibleKeypoint(pose: DogPose, name: DogKeypointName): DogKeypoint | undefined {
+  const kp = keypointByName(pose, name);
+  return kp && kp.confidence >= KEYPOINT_CONFIDENCE_MIN ? kp : undefined;
+}
+
 /** Line segments for keypoints that clear the visibility threshold. */
 export function skeletonSegments(pose: DogPose): SkeletonSegment[] {
   const segments: SkeletonSegment[] = [];
-  for (const [from, to] of DOG_BONES) {
-    const a = keypointByName(pose, from);
-    const b = keypointByName(pose, to);
-    if (!a || !b) continue;
-    if (a.confidence < KEYPOINT_CONFIDENCE_MIN || b.confidence < KEYPOINT_CONFIDENCE_MIN) {
-      continue;
-    }
+  const push = (from: DogKeypointName, to: DogKeypointName) => {
+    const a = visibleKeypoint(pose, from);
+    const b = visibleKeypoint(pose, to);
+    if (!a || !b) return;
     segments.push({
       from,
       to,
@@ -107,6 +132,10 @@ export function skeletonSegments(pose: DogPose): SkeletonSegment[] {
       y2: b.y,
       confidence: Math.min(a.confidence, b.confidence),
     });
+  };
+  for (const [from, to] of DOG_BONES) push(from, to);
+  for (const [from, to, via] of DOG_BRIDGE_BONES) {
+    if (!visibleKeypoint(pose, via)) push(from, to);
   }
   return segments;
 }
