@@ -60,3 +60,6 @@ GoogleService-Info.plist
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+
+# Exported on-device models (fetched or converted, never committed)
+ml/posture/build/
