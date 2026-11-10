@@ -86,13 +86,17 @@ function spineBasis(origin: Point, toward: Point): Basis | null {
   return { len, dx, dy };
 }
 
-/** +x points toward the head. +y points image-down once the spine is horizontal. */
+/**
+ * +x points toward the head. +y points image-down once the spine is horizontal,
+ * whichever way the dog faces.
+ */
 function toSpine(point: Point, origin: Point, basis: Basis): Point {
   const px = point.x - origin.x;
   const py = point.y - origin.y;
+  const facing = basis.dx < 0 ? -1 : 1;
   return {
     x: (px * basis.dx + py * basis.dy) / basis.len,
-    y: (-px * basis.dy + py * basis.dx) / basis.len,
+    y: (facing * (-px * basis.dy + py * basis.dx)) / basis.len,
   };
 }
 
@@ -143,7 +147,18 @@ const UNKNOWN: Omit<PostureFeatures, "meanConfidence"> = {
   dogVisible: false,
 };
 
-export function featuresFromPose(pose: DogPose): PostureFeatures {
+/** Angles and lengths are only meaningful in true proportions, so x is rescaled to height units. */
+function inTrueProportions(pose: DogPose): DogPose {
+  const aspect = pose.aspect;
+  if (aspect === undefined || aspect === 1 || !(aspect > 0)) return pose;
+  return {
+    ...pose,
+    keypoints: pose.keypoints.map((kp) => ({ ...kp, x: kp.x * aspect })),
+  };
+}
+
+export function featuresFromPose(input: DogPose): PostureFeatures {
+  const pose = inTrueProportions(input);
   const withers = keypointByName(pose, "withers");
   const tailBase = keypointByName(pose, "tail_base");
   const hidden = (confidence: number): PostureFeatures => ({

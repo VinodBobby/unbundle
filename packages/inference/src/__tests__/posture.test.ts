@@ -40,6 +40,28 @@ function read(poses: ReturnType<typeof standingAlert>[]) {
 }
 
 describe("posture geometry", () => {
+  it.each([
+    ["standing alert", standingAlert(0)],
+    ["play bow", playBow(0)],
+    ["frustration", frustrationStance(0)],
+    ["distress crouch", distressCrouch(0)],
+    ["discomfort crouch", discomfortCrouch(0)],
+  ])("reads a left-facing %s the same as a right-facing one", (_name, pose) => {
+    const mirrored = {
+      ...pose,
+      keypoints: pose.keypoints.map((kp) => ({ ...kp, x: kp.confidence > 0 ? 1 - kp.x : kp.x })),
+    };
+    const right = featuresFromPose(pose);
+    const left = featuresFromPose(mirrored);
+    expect(left).toMatchObject({
+      body: right.body,
+      earSet: right.earSet,
+      tailCarriage: right.tailCarriage,
+      weight: right.weight,
+    });
+    expect(left.tailOffset).toBeCloseTo(right.tailOffset ?? NaN, 6);
+  });
+
   it("reads a standing alert skeleton as alert", () => {
     const reading = read([standingAlert(0)]);
     expect(reading.features).toMatchObject({

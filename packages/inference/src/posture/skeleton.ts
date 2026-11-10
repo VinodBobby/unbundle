@@ -57,6 +57,8 @@ export interface DogPose {
   /** Dogs the pose model places in frame. Zero means no dog. */
   instanceCount: number;
   timestampMs: number;
+  /** Width over height of the upright source image. Omitted means square. */
+  aspect?: number;
 }
 
 export interface SkeletonSegment {
