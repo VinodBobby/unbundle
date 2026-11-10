@@ -1,25 +1,34 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { CameraView } from "expo-camera";
+import { Camera, type CameraFrameOutput } from "react-native-vision-camera";
 import type { PostureFrameResult } from "@unbundle/inference";
 import { StateLabel } from "@unbundle/ui";
 import { PoseOverlay } from "./PoseOverlay";
 import { color, font, space, radius, lineHeight } from "../theme";
 
 interface PostureStageProps {
-  frame: PostureFrameResult;
+  frame: PostureFrameResult | null;
   showCamera: boolean;
+  /** Present when this build reads a real skeleton from camera frames. */
+  liveOutput?: CameraFrameOutput | null;
   compact?: boolean;
 }
 
-export function PostureStage({ frame, showCamera, compact = false }: PostureStageProps) {
+export function PostureStage({
+  frame,
+  showCamera,
+  liveOutput,
+  compact = false,
+}: PostureStageProps) {
   const [width, setWidth] = useState(0);
-  const preview = frame.reading.keypointSource === "preview";
-  const trackLive = showCamera && !preview;
+  const live = Boolean(liveOutput) && frame?.reading.keypointSource !== "preview";
+  const preview = !live;
+  const liveCamera = showCamera && live ? liveOutput : null;
+  const outputs = useMemo(() => (liveCamera ? [liveCamera] : []), [liveCamera]);
   let height = 200;
   if (compact) height = 150;
-  else if (trackLive) height = 220;
-  const { primaryEstimate } = frame.reading;
+  else if (liveCamera) height = 260;
 
   return (
     <View style={styles.wrap}>
@@ -33,20 +42,40 @@ export function PostureStage({ frame, showCamera, compact = false }: PostureStag
         style={[styles.stage, { height }]}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       >
-        {trackLive ? <CameraView style={StyleSheet.absoluteFill} facing="back" /> : null}
-        <PoseOverlay
-          segments={frame.segments}
-          keypoints={frame.pose.keypoints}
-          width={width}
-          height={height}
-        />
+        {liveCamera ? (
+          <Camera
+            style={StyleSheet.absoluteFill}
+            device="back"
+            isActive
+            outputs={outputs}
+            resizeMode="cover"
+          />
+        ) : null}
+        {frame ? (
+          <PoseOverlay
+            segments={frame.segments}
+            keypoints={frame.pose.keypoints}
+            width={width}
+            height={height}
+            aspect={live ? frame.pose.aspect : undefined}
+          />
+        ) : null}
       </View>
-      <StateLabel state={primaryEstimate.likelyState} confidence={primaryEstimate.confidence} />
-      <Text style={styles.evidence}>{frame.reading.evidence[0]}</Text>
+      {frame ? (
+        <>
+          <StateLabel
+            state={frame.reading.primaryEstimate.likelyState}
+            confidence={frame.reading.primaryEstimate.confidence}
+          />
+          <Text style={styles.evidence}>{frame.reading.evidence[0]}</Text>
+        </>
+      ) : (
+        <Text style={styles.evidence}>Looking for your dog. Keep the whole body in frame.</Text>
+      )}
       <Text style={styles.caption}>
         {preview
           ? "Example skeleton. Pose weights are not bundled on this build, so these lines are not this dog. The label is what the on-device model emits for this posture."
-          : "Lines follow the estimated skeleton. This suggests a behavioral state from body posture. It is not a diagnosis."}
+          : "Lines follow the skeleton estimated on this phone. This suggests a behavioral state from body posture. It is not a diagnosis."}
       </Text>
     </View>
   );

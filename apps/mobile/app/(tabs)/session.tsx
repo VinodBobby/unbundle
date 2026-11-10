@@ -1,8 +1,11 @@
+import { useCallback, useRef } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useRouter } from "expo-router";
+import type { DogPose } from "@unbundle/inference";
 import { SessionControls } from "../../components/SessionControls";
 import { PostureStage } from "../../components/PostureStage";
 import { useAnalysisSession } from "../../hooks/useAnalysisSession";
+import { useLiveDogPose } from "../../hooks/useLiveDogPose";
 import { AnalysisResultCard } from "../../components/AnalysisResultCard";
 import { FeedbackCard } from "../../components/FeedbackCard";
 import { SafetyDisclaimer } from "@unbundle/ui";
@@ -12,8 +15,22 @@ import { color, font, space, radius, lineHeight } from "../../theme";
 export default function SessionScreen() {
   const { isAuthenticated, selectedDog } = useApp();
   const router = useRouter();
-  const { state, start, stop, cancel, elapsedMs, result, sessionId, postureFrame, cameraStatus } =
-    useAnalysisSession();
+  const poseSink = useRef<(pose: DogPose) => void>(() => {});
+  const live = useLiveDogPose(useCallback((pose: DogPose) => poseSink.current(pose), []));
+  const {
+    state,
+    start,
+    stop,
+    cancel,
+    elapsedMs,
+    result,
+    sessionId,
+    postureFrame,
+    cameraStatus,
+    pushLivePose,
+  } = useAnalysisSession({ liveKeypointModel: live?.keypointModel ?? null });
+  poseSink.current = pushLivePose;
+  const showPosture = postureFrame !== null || (state === "recording" && live !== null);
 
   if (!isAuthenticated) {
     return (
@@ -45,10 +62,11 @@ export default function SessionScreen() {
       </View>
 
       <View style={styles.body}>
-        {postureFrame ? (
+        {showPosture ? (
           <PostureStage
             frame={postureFrame}
             showCamera={state === "recording" && cameraStatus === "granted"}
+            liveOutput={live?.frameOutput ?? null}
             compact={result !== null}
           />
         ) : null}
@@ -58,7 +76,7 @@ export default function SessionScreen() {
             <AnalysisResultCard result={result} />
             {sessionId && <FeedbackCard sessionId={sessionId} />}
           </>
-        ) : postureFrame ? null : (
+        ) : showPosture ? null : (
           <View style={styles.placeholder}>
             <Text style={styles.placeholderText}>
               {state === "idle"

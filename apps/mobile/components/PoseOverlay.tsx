@@ -1,6 +1,6 @@
 import { View, StyleSheet } from "react-native";
 import type { DogKeypoint, SkeletonSegment } from "@unbundle/inference";
-import { KEYPOINT_CONFIDENCE_MIN } from "@unbundle/inference";
+import { KEYPOINT_CONFIDENCE_MIN, coverTransform, projectToView } from "@unbundle/inference";
 import { color } from "../theme";
 
 interface PoseOverlayProps {
@@ -8,31 +8,36 @@ interface PoseOverlayProps {
   keypoints: readonly DogKeypoint[];
   width: number;
   height: number;
+  /** Upright source aspect. When set, points follow a cover-fit camera preview. */
+  aspect?: number;
 }
 
-export function PoseOverlay({ segments, keypoints, width, height }: PoseOverlayProps) {
+type Project = (x: number, y: number) => { x: number; y: number };
+
+export function PoseOverlay({ segments, keypoints, width, height, aspect }: PoseOverlayProps) {
   if (width <= 0 || height <= 0) return null;
+
+  const transform = aspect && aspect > 0 ? coverTransform(aspect, width, height) : null;
+  const project: Project = transform
+    ? (x, y) => projectToView(x, y, transform)
+    : (x, y) => ({ x: x * width, y: y * height });
 
   return (
     <View style={[styles.overlay, { width, height }]} pointerEvents="none">
       {segments.map((segment) => (
-        <Bone
-          key={`${segment.from}-${segment.to}`}
-          segment={segment}
-          width={width}
-          height={height}
-        />
+        <Bone key={`${segment.from}-${segment.to}`} segment={segment} project={project} />
       ))}
       {keypoints.map((kp) => {
         if (kp.confidence < KEYPOINT_CONFIDENCE_MIN) return null;
+        const p = project(kp.x, kp.y);
         return (
           <View
             key={kp.name}
             style={[
               styles.joint,
               {
-                left: kp.x * width - 4,
-                top: kp.y * height - 4,
+                left: p.x - 4,
+                top: p.y - 4,
                 backgroundColor: kp.confidence >= 0.7 ? color.primary : color.primaryMuted,
               },
             ]}
@@ -43,21 +48,11 @@ export function PoseOverlay({ segments, keypoints, width, height }: PoseOverlayP
   );
 }
 
-function Bone({
-  segment,
-  width,
-  height,
-}: {
-  segment: SkeletonSegment;
-  width: number;
-  height: number;
-}) {
-  const x1 = segment.x1 * width;
-  const y1 = segment.y1 * height;
-  const x2 = segment.x2 * width;
-  const y2 = segment.y2 * height;
-  const dx = x2 - x1;
-  const dy = y2 - y1;
+function Bone({ segment, project }: { segment: SkeletonSegment; project: Project }) {
+  const a = project(segment.x1, segment.y1);
+  const b = project(segment.x2, segment.y2);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
   const length = Math.hypot(dx, dy);
   const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
   const thickness = 3;
@@ -66,8 +61,8 @@ function Bone({
     <View
       style={{
         position: "absolute",
-        left: (x1 + x2) / 2 - length / 2,
-        top: (y1 + y2) / 2 - thickness / 2,
+        left: (a.x + b.x) / 2 - length / 2,
+        top: (a.y + b.y) / 2 - thickness / 2,
         width: length,
         height: thickness,
         borderRadius: thickness / 2,
@@ -83,6 +78,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     top: 0,
+    overflow: "hidden",
   },
   joint: {
     position: "absolute",

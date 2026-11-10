@@ -1,10 +1,12 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { CaptureSession, type CaptureState } from "@unbundle/capture";
 import {
+  ExternalPoseSource,
   MockInferenceProvider,
   OnDevicePostureSession,
   applyPostureEvidence,
   createPoseEstimator,
+  type DogPose,
   type PostureFrameResult,
   type VideoFrame,
 } from "@unbundle/inference";
@@ -17,7 +19,12 @@ import { useApp } from "../context/AppContext";
 
 const mockInference = new MockInferenceProvider();
 
-export function useAnalysisSession() {
+interface AnalysisSessionOptions {
+  /** Keypoint model feeding live camera skeletons, or null to show the example skeleton. */
+  liveKeypointModel?: string | null;
+}
+
+export function useAnalysisSession({ liveKeypointModel = null }: AnalysisSessionOptions = {}) {
   const { client, isAuthenticated, selectedDog } = useApp();
   const sessionRef = useRef(new CaptureSession("audio-only"));
   const [state, setState] = useState<CaptureState>("idle");
@@ -25,7 +32,15 @@ export function useAnalysisSession() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const postureSessionRef = useRef(new OnDevicePostureSession(createPoseEstimator()));
+  const postureSession = useMemo(
+    () =>
+      new OnDevicePostureSession(
+        liveKeypointModel ? new ExternalPoseSource(liveKeypointModel) : createPoseEstimator(),
+      ),
+    [liveKeypointModel],
+  );
+  const postureSessionRef = useRef(postureSession);
+  postureSessionRef.current = postureSession;
   const postureFrameRef = useRef<PostureFrameResult | null>(null);
   const [postureFrame, setPostureFrame] = useState<PostureFrameResult | null>(null);
 
@@ -46,7 +61,7 @@ export function useAnalysisSession() {
 
   useEffect(() => {
     if (state !== "recording") return;
-    const posture = postureSessionRef.current;
+    const posture = postureSession;
     posture.reset();
     postureFrameRef.current = null;
     setPostureFrame(null);
@@ -66,7 +81,7 @@ export function useAnalysisSession() {
       cancelled = true;
       clearInterval(id);
     };
-  }, [state]);
+  }, [state, postureSession]);
 
   const start = useCallback(async () => {
     const session = sessionRef.current;
@@ -169,6 +184,13 @@ export function useAnalysisSession() {
     setPostureFrame(result);
   }, []);
 
+  const pushLivePose = useCallback((pose: DogPose) => {
+    if (sessionRef.current.state !== "recording") return;
+    const result = postureSessionRef.current.ingestPose(pose);
+    postureFrameRef.current = result;
+    setPostureFrame(result);
+  }, []);
+
   return {
     state,
     start,
@@ -183,5 +205,6 @@ export function useAnalysisSession() {
     isRecording,
     postureFrame,
     pushVideoFrame,
+    pushLivePose,
   };
 }
