@@ -171,6 +171,22 @@ describe("posture geometry", () => {
     expect(reading.insufficientSignalFlags).toContain("multiple-dogs-detected");
   });
 
+  it("does not attribute one animal's cues to the session when several dogs are in frame", () => {
+    const pose = playBow(0);
+    pose.instanceCount = 2;
+    const reading = read([pose]);
+    expect(reading.cues).toEqual([]);
+    expect(reading.alternativeEstimates).toEqual([]);
+    expect(reading.evidence).toEqual([
+      "More than one dog may be in frame, so the posture estimate is uncertain",
+    ]);
+
+    const audio = createMockAnalysisResult(SESSION_ID);
+    const merged = applyPostureEvidence(audio, reading);
+    expect(merged.bodyLanguageCues).toEqual(audio.bodyLanguageCues);
+    expect(merged.insufficientSignalFlags).toContain("multiple-dogs-detected");
+  });
+
   it("draws a segment for every visible bone", () => {
     const segments = skeletonSegments(standingAlert(0));
     // The alert fixture has every point except the tongue tip.
@@ -223,6 +239,21 @@ describe("posture geometry", () => {
     );
     expect(merged.modelVersion).toContain("posture-geometry-v1");
     expect(AnalysisResultSchema.parse(merged).disclaimer).toBe(DISCLAIMER_TEXT);
+  });
+
+  it("keeps a weak posture reading from contradicting the audio overall confidence", () => {
+    const audio = { ...createMockAnalysisResult(SESSION_ID), insufficientSignalFlags: [] };
+    const faint = standingAlert(0);
+    faint.keypoints.forEach((kp) => {
+      kp.confidence = 0.5;
+    });
+    const reading = read([faint]);
+    expect(reading.insufficientSignalFlags).toContain("low-overall-confidence");
+
+    const merged = applyPostureEvidence(audio, reading);
+    expect(merged.overallConfidence).toBe(audio.overallConfidence);
+    expect(merged.primaryEstimate).toEqual(audio.primaryEstimate);
+    expect(merged.insufficientSignalFlags).not.toContain("low-overall-confidence");
   });
 
   it("does not mix preview skeletons into a session result", () => {

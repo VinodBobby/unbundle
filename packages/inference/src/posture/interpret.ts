@@ -76,20 +76,17 @@ export function interpretPoses(
   }
 
   const timestampMs = latest?.timestampMs;
+  // With several dogs in frame the skeleton may not be the session's dog, so nothing is attributed.
+  const severalDogs = (latest?.instanceCount ?? 0) > 1;
   const primary = hypothesis(state, confidence, features, motion);
-  const alternatives = alternativesFor(
-    ranked,
-    primary.likelyState,
-    signal,
-    motionFactor,
-    features,
-    motion,
-  );
+  const alternatives = severalDogs
+    ? []
+    : alternativesFor(ranked, primary.likelyState, signal, motionFactor, features, motion);
 
   return {
     modelVersion: modelVersionFor(source, keypointModel),
     keypointSource: source,
-    cues: cuesFor(features, motion, timestampMs),
+    cues: severalDogs ? [] : cuesFor(features, motion, timestampMs),
     primaryEstimate: primary,
     alternativeEstimates: alternatives,
     overallConfidence: confidence,
@@ -122,6 +119,9 @@ export function analysisFromPosture(sessionId: string, reading: PostureReading):
 /**
  * Audio remains the primary estimate. A live pose estimator adds posture cues.
  * Preview skeletons are not mixed into a result about the dog in front of the camera.
+ *
+ * Only camera-scene flags carry over. A weak posture reading says nothing about
+ * the overall confidence, which stays the audio result's.
  */
 export function applyPostureEvidence(
   result: AnalysisResult,
@@ -131,6 +131,7 @@ export function applyPostureEvidence(
 
   const flags = [...result.insufficientSignalFlags];
   for (const flag of reading.insufficientSignalFlags) {
+    if (flag === "low-overall-confidence") continue;
     if (!flags.includes(flag)) flags.push(flag);
   }
 
