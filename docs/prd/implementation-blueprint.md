@@ -46,7 +46,7 @@
 ├── .npmrc
 ├── .nvmrc
 ├── .prettierrc
-├── CLAUDE.md
+├── AGENTS.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
@@ -208,7 +208,7 @@ unbundle/
 ├── .prettierrc
 ├── .vscode/
 │   └── settings.json
-├── CLAUDE.md
+├── AGENTS.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
@@ -381,7 +381,7 @@ unbundle/
 | 3 | Create `tsconfig.base.json` with shared compiler options | All TS packages extend this |
 | 4 | Add root `.eslintrc.js` and `.prettierrc` | Consistent code style from day one |
 | 5 | Create `.gitignore`, `.editorconfig`, `.env.example` | Repo hygiene |
-| 6 | Write `CLAUDE.md` with repo conventions, build commands, test commands | AI agent onboarding doc |
+| 6 | Write `AGENTS.md` with shared agent-specific rules and links to contributor docs | AI agent onboarding doc |
 | 7 | Write initial `README.md` and `CONTRIBUTING.md` | Human onboarding |
 
 ### Day 1–2 — Domain Package (Tech Lead)
@@ -680,7 +680,7 @@ type ApiError = {
 |---|---|---|---|---|
 | 1 | **Init monorepo** — root config, pnpm, turbo, tsconfig, linting | Tech lead | — | Kickoff |
 | 2 | **Scaffold `packages/domain`** — taxonomy enums, Zod schemas, JSON Schema export | Tech lead | #1 | After #1 |
-| 3 | **Write CLAUDE.md** — repo conventions, build/test commands, package map | Tech lead | #1 | Yes, with #2 |
+| 3 | **Write AGENTS.md** — shared agent rules, with links to README and contributor guidance | Tech lead | #1 | Yes, with #2 |
 | 4 | **CI pipeline** — GitHub Actions for lint, typecheck, test on PRs | Tech lead | #1 | Yes, with #2 |
 
 ### Mobile
@@ -719,7 +719,7 @@ type ApiError = {
 These are embedded in the tasks above but have explicit deliverables:
 
 - **Infra**: CI workflow (#4), schema sync check script (part of #4)
-- **Docs**: CLAUDE.md (#3), first 3 ADRs (Tech lead, Day 4–5), behavior taxonomy doc (ML eng + advisor)
+- **Docs**: AGENTS.md (#3), first 3 ADRs (Tech lead, Day 4–5), behavior taxonomy doc (ML eng + advisor)
 - **QA**: Test plan template, device matrix doc (QA eng, Day 3–4, parallel with all other work)
 
 ### Parallelism Map — Week 1
@@ -800,7 +800,7 @@ After reading this blueprint, do these five things:
 
 1. **Create the monorepo skeleton.** Run the scaffolding for root configs, `packages/domain`, and the pnpm workspace. Use Claude Code with "scaffold it" to generate every file.
 
-2. **Write `CLAUDE.md`.** This is the repo's instruction manual for AI agents. It should document build commands, test commands, package boundaries, and the "never duplicate" rules.
+2. **Write `AGENTS.md`.** This is the shared instruction file for AI agents. Keep agent-specific rules here and link to `README.md` for project details and commands and `CONTRIBUTING.md` for PR workflow.
 
 3. **Share the `packages/domain` schemas with the backend engineer.** They need the JSON Schema exports to start building Pydantic models. This is the critical path — backend and mobile both depend on it.
 
@@ -952,7 +952,7 @@ packages:
 
 | Role | Focus |
 |---|---|
-| Tech lead | Monorepo setup, domain package, CI, CLAUDE.md, ADRs |
+| Tech lead | Monorepo setup, domain package, CI, AGENTS.md, ADRs |
 | Mobile A | Expo app init, tab navigation, UI package stubs |
 | Mobile B | Capture package, permission flow, API client scaffold |
 | Backend | FastAPI skeleton, DB schema, session CRUD |

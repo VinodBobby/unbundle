@@ -1,41 +1,8 @@
-# Unbundle — AI Agent Guide
+# Unbundle - AI Agent Instructions
 
-This file is the onboarding doc for AI coding agents working in this repo.
+This is the shared source of truth for repository-wide AI agent guidance. `CLAUDE.md` points here; keep agent rules in this file rather than maintaining tool-specific copies.
 
-## What This Is
-
-Unbundle is an AI-powered canine behavior interpretation app for iOS and Android. It uses the phone mic and camera to estimate a dog's likely behavioral state with confidence scores. It is NOT a "dog translator."
-
-## Monorepo Layout
-
-```
-apps/mobile    → Expo + React Native app (TypeScript)
-apps/api       → FastAPI backend (Python)
-packages/domain    → Shared types, Zod schemas, taxonomy enums (zero deps, leaf package)
-packages/ui        → React Native UI components
-packages/api-client → Typed HTTP client for the backend
-packages/capture    → Audio/video session orchestration
-packages/inference  → Client-side inference abstraction (stub → ONNX later)
-packages/analytics  → Event definitions + provider abstraction
-packages/native-media → Expo native module for raw audio/video
-ml/            → Python ML pipeline (NOT a pnpm workspace)
-infra/         → Terraform, CI scripts
-docs/          → PRD, ADRs, taxonomy, privacy, annotation guides
-```
-
-## Build Commands
-
-```bash
-pnpm install          # Install all workspace dependencies
-pnpm build            # Build all packages (via Turborepo)
-pnpm typecheck        # Type-check all TS packages
-pnpm lint             # Lint all TS packages
-pnpm test             # Run all tests
-pnpm dev:mobile       # Start Expo dev server
-pnpm dev:api          # Start FastAPI dev server
-pnpm schema:export    # Export JSON Schema from packages/domain
-pnpm schema:check     # Validate Python schemas match TS schemas
-```
+For the product overview, repository layout, and common commands, see [README.md](README.md). For contributor setup and PR workflow, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Dependency Rules (CRITICAL)
 
@@ -79,8 +46,6 @@ pnpm schema:check     # Validate Python schemas match TS schemas
 - Package names: `@unbundle/<name>`
 - TypeScript files: camelCase for utils, PascalCase for components
 - Python files: snake_case
-- Branches: `<type>/<ticket>-<slug>` (e.g., `feat/UNB-12-session-capture`)
-- Commits: conventional commits (e.g., `feat(capture): add mic permission flow`)
 - DB tables: snake_case, plural
 
 ## Cross-Language Schema Sync

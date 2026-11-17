@@ -42,9 +42,10 @@ pnpm dev:api      # Start backend (requires Python 3.12+)
 | `pnpm dev:mobile` | Start Expo dev server |
 | `pnpm dev:api` | Start FastAPI dev server |
 | `pnpm schema:export` | Export JSON Schema from domain |
+| `pnpm schema:check` | Validate Python schemas against TypeScript schemas |
 
 ## Documentation
 
 - [Implementation Blueprint](docs/prd/implementation-blueprint.md)
 - [Contributing](CONTRIBUTING.md)
-- [AI Agent Guide](CLAUDE.md)
+- [AI Agent Instructions](AGENTS.md)

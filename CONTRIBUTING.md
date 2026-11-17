@@ -37,9 +37,9 @@ Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `infra`
 
 - `packages/domain` changes require tech lead review (affects all consumers)
 - Schema changes need a 1-paragraph RFC in the PR description
-- No cross-app imports (`apps/mobile` and `apps/api` are isolated)
-- Use `workspace:*` for internal dependencies
 - Never commit `.env` files
+
+For repository architecture and dependency rules, see [AGENTS.md](AGENTS.md).
 
 ## Package Ownership
 
